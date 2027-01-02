@@ -84,6 +84,9 @@ class BotsProfileUiTests(unittest.TestCase):
         self.assertIn('id="bc-pick"', js)
         self.assertIn('id="bc-nosleep"', js)
         self.assertNotIn("__LOOKS__", js)
+        self.assertIn('if(!e.target.closest("#bc-edit-form"))return;\n  e.preventDefault();', js)
+        self.assertIn("else if(bc===who)bcShut();", js)
+        self.assertIn("who.ed!==ed", js)
 
 
 if __name__ == "__main__":

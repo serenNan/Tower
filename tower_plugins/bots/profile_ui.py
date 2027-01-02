@@ -203,10 +203,10 @@ function bcDraw(){
     +'<button type="button" class="bt-btn" data-bc="edit_all">编辑头像与名称</button>';
 }
 async function openCard(id,edit){
-  bc={id,bot:null,memo:null,mode:edit?"edit":"view",roleEdit:false,editN:0,sureKey:"",busy:false,err:"",ed:null};
+  const who=bc={id,bot:null,memo:null,mode:edit?"edit":"view",roleEdit:false,editN:0,sureKey:"",busy:false,err:"",ed:null};
   $("bc-body").innerHTML='<div class="bc-none">正在读取…</div>';$("bc-foot").innerHTML="";
   $("bt-card-veil").hidden=false;
-  if(await bcReload()){if(edit)bcStartEdit(bc.bot);bcDraw()}else if(bc&&bc.id===id)bcShut();
+  if(await bcReload()){if(bc===who){if(edit)bcStartEdit(bc.bot);bcDraw()}}else if(bc===who)bcShut();
 }
 function bcShowErr(msg){
   if(!bc)return;
@@ -229,12 +229,12 @@ async function bcMemoDo(op,n,text){
 $("bt-card-veil").addEventListener("change",e=>{
   if(!bc||bc.mode!=="edit"||!bc.ed||e.target.id!=="bc-pick")return;
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image(),who=bc;
-  im.onload=()=>{URL.revokeObjectURL(url);if(bc!==who||who.mode!=="edit")return;
+  const url=URL.createObjectURL(f),im=new Image(),who=bc,ed=bc.ed;
+  im.onload=()=>{URL.revokeObjectURL(url);if(bc!==who||who.mode!=="edit"||who.ed!==ed)return;
     const n=Math.min(im.width,im.height),c=document.createElement("canvas"),g=c.getContext("2d");
     c.width=c.height=128;g.fillStyle="#fff";g.fillRect(0,0,128,128);g.drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,128,128);
-    who.ed.photo=who.ed.photoUrl=c.toDataURL("image/jpeg",.86);bcShowErr("");bcDrawLook()};
-  im.onerror=()=>{URL.revokeObjectURL(url);if(bc===who)bcShowErr("这张图打不开，换一张试试")};
+    ed.photo=ed.photoUrl=c.toDataURL("image/jpeg",.86);bcShowErr("");bcDrawLook()};
+  im.onerror=()=>{URL.revokeObjectURL(url);if(bc===who&&who.mode==="edit"&&who.ed===ed)bcShowErr("这张图打不开，换一张试试")};
   im.src=url;
 });
 $("bt-card-veil").addEventListener("click",async e=>{
@@ -290,8 +290,9 @@ $("bt-card-veil").addEventListener("submit",async e=>{
     if(v&&await bcMemoDo("rule_add",0,v)){const n=$("bc-new-rule");if(n)n.focus()}
     return;
   }
-  if(!e.target.closest("#bc-edit-form")||!bc||!bc.bot||bc.busy)return;
+  if(!e.target.closest("#bc-edit-form"))return;
   e.preventDefault();
+  if(!bc||!bc.bot||!bc.ed||bc.busy)return;
   const who=bc,b=who.bot,ed=who.ed;
   const lookPart=ed.look!=="img"?{avatar:ed.look}:ed.photo?{avatar_image:ed.photo}:{};
   const body={id:b.id,was:b.name,name:$("bc-name").value.trim(),group:$("bc-group").value,icon:ed.icon,...lookPart,
