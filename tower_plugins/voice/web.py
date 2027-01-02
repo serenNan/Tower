@@ -3,7 +3,7 @@ import hmac
 
 GETS = frozenset('/voice/'+name for name in ('ball', 'm', 'summary', 'log', 'style', 'rules', 'cue', 'reply', 'mini.js', 'pocket.js')) | {'/voice'}
 POSTS = frozenset('/voice/'+name for name in ('start', 'stop', 'call', 'hangup', 'mode', 'speak', 'confirm', 'told', 'news', 'note', 'ear', 'ready', 'talk', 'tts',
-                                              'transcribe', 'heard', 'hear', 'style', 'mute'))
+                                              'transcribe', 'heard', 'hear', 'style', 'mute', 'wake'))
 
 
 def _routes():

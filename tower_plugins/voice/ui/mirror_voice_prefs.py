@@ -162,7 +162,7 @@ document.addEventListener('click',function(e){
  if(t.closest('[data-vp-pace-reset]')){put('pace',0);draw();return}
  if(t.closest('[data-vp-gate-try]')){window.__tnMicTest&&window.__tnMicTest();return}
  if(t.closest('[data-vp-gate-reset]')){put('gateAt',20);draw();return}
- if((b=t.closest('[data-vp-wake]'))){put('wake',b.dataset.vpWake);if(!b.dataset.vpWake)put('mediaAt','0');draw();return}
+ if((b=t.closest('[data-vp-wake]'))){var w=b.dataset.vpWake;put('wake',w);if(!w)put('mediaAt','0');window.dispatchEvent(new CustomEvent('tower.voice.prefs',{detail:{wake:w}}));draw();return}
  if((b=t.closest('[data-vp-scope]'))){setScope(b.dataset.vpScope);return}
 });
 // 边说边调：条子是现在的音量，竖条是门槛，同一把尺；连着两下（约 80 毫秒）都超过才算，和真在听时一样

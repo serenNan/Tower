@@ -156,9 +156,22 @@ def _local(text, pace=0, loud=0):
             return None
 
 
+def _for_tts(text):
+    """合成语音前把斜杠、艾特、括号、连续引号洗成自然停顿，减少克隆声音吐字含糊。"""
+    text = re.sub(r'@\s*(?=[\u4e00-\u9fffA-Za-z])', '艾特', text)
+    text = re.sub(r'([\u4e00-\u9fff])[/／]([\u4e00-\u9fff])', r'\1、\2', text)
+    text = re.sub(r'[:：](?=[」』”])', '', text)
+    text = re.sub(r'([」』”])([「『“])', r'\1、\2', text)
+    text = re.sub(r'[（(]([^（）()]{1,30})[）)]', r'，\1，', text)
+    text = re.sub(r'[，,]{2,}', '，', text)
+    text = re.sub(r'[，,]+([。！？!?；;：:])', r'\1', text)
+    text = re.sub(r'([。！？!?；;：:])[，,]+', r'\1', text)
+    return text.strip('，, ')
+
+
 @operation
 def synthesize(text, voice='xiaoyi', pace=0, loud=0):
-    text = SHORT.sub(r'\1，', clean_for_speech(text))
+    text = SHORT.sub(r'\1，', _for_tts(clean_for_speech(text)))
     if not text or not isinstance(voice, str) or voice not in VOICES:
         return None, None
     if VOICES[voice]:
@@ -179,7 +192,7 @@ def at_once(voice):
 
 def speak(text, voice='xiaoyi', **how):
     """返回（声音, 类型, 是不是别人顶的）：Windows 那边没开、没装好、太久，这一句由晓伊顶上。"""
-    own, words = voice in windows.VOICES, clean_for_speech(text)
+    own, words = voice in windows.VOICES, _for_tts(clean_for_speech(text))
     data = own and words and windows.say(voice, words, **how)
     return (data, 'audio/mpeg', False) if data else (*synthesize(text, voice=voice, **how), own)
 

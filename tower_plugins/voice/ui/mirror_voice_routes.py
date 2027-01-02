@@ -214,6 +214,21 @@ def _set_desk_muted(on):
     path.write_text('1' if on else '0', encoding='utf-8')
 
 
+def _desk_wake():
+    """电脑端开口方式：''(实时) / '1'(唤醒) / 'once'(休眠)，从未设过返回 None。"""
+    try:
+        raw = (_voice_dir() / 'voice-desk-wake').read_text(encoding='utf-8').strip()
+    except OSError:
+        return None
+    return '' if raw == '0' else raw if raw in ('1', 'once') else None
+
+
+def _set_desk_wake(val):
+    path = _voice_dir() / 'voice-desk-wake'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('0' if val == '' else val, encoding='utf-8')
+
+
 def _restarting():
     """重启脚本写入的公告；只认本进程启动后写的、未过期的，重启后的新进程自然忽略旧公告。"""
     try:
@@ -311,7 +326,7 @@ def get(handler, path, tok):
             desk = re.search(r'[?&]desk=(\d{1,5}|gone)(&|$)', handler.path)
             if desk and page:
                 far.seen(page, None if desk[1] == 'gone' else int(desk[1]))
-            data = dict(go=far.take(page), near=far.near(_holder(page)), desk=_here(handler), desk_muted=_desk_muted())
+            data = dict(go=far.take(page), near=far.near(_holder(page)), desk=_here(handler), desk_muted=_desk_muted(), desk_wake=_desk_wake())
         else:
             with front.LOCK:
                 rows = front.panes()
@@ -327,7 +342,7 @@ def get(handler, path, tok):
             data = dict(build=BUILD, active=_holder(page), crashed=crashed, listening=phone.listening(),
                         pending=_pending(dispatch.pending.current()), pane_id=pane and pane['pane_id'], running=bool(pane),
                         channel=pane and pane.get('channel','phone'), news=_news(pane), tell=not dispatch.follow.quiet(), scope=dispatch.follow.scope(),
-                        windows=audio.windows.state(), hear=asr.windows.place(), desk=_here(handler), desk_muted=_desk_muted())
+                        windows=audio.windows.state(), hear=asr.windows.place(), desk=_here(handler), desk_muted=_desk_muted(), desk_wake=_desk_wake())
             if rid := _restarting():
                 data['restarting'] = rid
             if 'mini=1' not in urlsplit(handler.path).query:      # 圆钮用不着电话桥状态和对话记录
@@ -358,6 +373,11 @@ def _action(action, body, locked=False, asker=None, here=False):
                     _set_desk_muted(data['outputMuted'])
                 except OSError as error:
                     log('电脑端静音同步失败 '+type(error).__name__, -1)
+            if code == 200 and here and isinstance(data, dict) and isinstance(data.get('wake'), bool):
+                try:
+                    _set_desk_wake('1' if data['wake'] else '')
+                except OSError as error:
+                    log('电脑端模式同步失败 '+type(error).__name__, -1)
             return code, data
         how = {key: tune.fit(body[key], key) for key in tune.RANGE if key in body}
         if body.keys() - {'text', 'voice', 'more', *tune.RANGE} or body.get('more', True) is not True or None in how.values() or not isinstance(voice,str) or voice not in audio.VOICES:
@@ -464,6 +484,18 @@ def _action(action, body, locked=False, asker=None, here=False):
             return 503, dict(ok=False, error='没存下，电脑上写不进去')
         log('电脑端播报'+('已静音' if body['muted'] else '已取消静音'), 0)
         return 200, dict(ok=True, desk_muted=body['muted'])
+    if action == 'wake':                     # 电脑端开口方式同步：防本地存储卡死时切不动
+        if body.keys() - {'local'} != {'wake'} or body['wake'] not in ('', '1', 'once') or not isinstance(body.get('local', False), bool):
+            return bad
+        if body.get('local') and not here:   # 别的电脑同步自己的本机模式：不误改这台电脑
+            return 200, dict(ok=True, desk_wake=_desk_wake())
+        try:
+            _set_desk_wake(body['wake'])
+        except OSError as error:
+            log('电脑端模式没存下 '+type(error).__name__, -1)
+            return 503, dict(ok=False, error='没存下，电脑上写不进去')
+        log('电脑端开口方式：'+{'': '实时模式', '1': '唤醒模式', 'once': '休眠'}[body['wake']], 0)
+        return 200, dict(ok=True, desk_wake=body['wake'])
     if action in ('mode', 'speak'):
         key, switch = ('wake', bridge.set_mode) if action == 'mode' else ('on', bridge.set_speak)
         if not isinstance(body.get(key), bool):

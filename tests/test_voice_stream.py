@@ -26,11 +26,12 @@ class Stream(unittest.TestCase):
         self.run_page(START+scene, before=DESK+OURS+before, script=PEEK)
 
     def test_first_sentence_speaks_while_the_rest_is_made(self):
-        """头一句到手就开口，不等后面的；一截截接着念，全念完才算完，一个字不漏。"""
+        """头一句到手就开口，不等后面的；短截按句号/超长逗号切，全念完才算完，一个字不漏。"""
         self.desk(f"""await begin();assert.strictEqual(phase(),'speaking');assert.strictEqual(voices.length,1);
- assert.deepStrictEqual(parts().map(p=>[p.text,p.more]),[['{ONE}',undefined],['{TWO+THREE}',true]]);
- await over();assert.strictEqual(voices.length,2);assert.strictEqual(phase(),'speaking');assert.ok(!voices[1].paused);
- await over();assert.notStrictEqual(phase(),'speaking');assert.strictEqual(parts().length,2);""")
+ assert.deepStrictEqual(parts().map(p=>[p.text,p.more]),[['{ONE}',undefined],['{TWO}',true]]);
+ while(phase()==='speaking')await over();
+ assert.strictEqual(parts().map(p=>p.text).join(''),'{ALL}');
+ assert.ok(parts().length>=3&&parts().every(p=>p.text.length<=42),parts().map(p=>p.text.length));""")
 
     def test_short_or_other_voices_stay_whole(self):
         self.desk(f"""await begin('{ONE}好。');assert.strictEqual(parts().length,1);""")
@@ -86,9 +87,9 @@ class Stream(unittest.TestCase):
     PHONE_START = page.VoicePageJs.SPOKEN+f"""const parts=()=>posts.filter(p=>p[0]==='tts').map(p=>p[1].text);server.reply={{turn:'t',busy:false,spoken:'{ALL}'}};server.heard={{text:'开始'}};talkBox.postMessage=async body=>body.op==='recognize'?{{text:'开始'}}:plainPost(body);await talk();await poll();await flush();"""
 
     def test_phone_app_reads_part_by_part(self):
-        self.run_page(self.PHONE_START+f"""assert.strictEqual(phase(),'speaking');assert.strictEqual(calls('play').length,1);assert.deepStrictEqual(parts(),['{ONE}','{TWO+THREE}']);
- clock+=6000;window.__tnSaid();await flush();await flush();assert.strictEqual(calls('play').length,2);assert.strictEqual(phase(),'speaking');assert.strictEqual(app.play.at,'播');
- clock+=6000;window.__tnSaid();await flush();assert.notStrictEqual(phase(),'speaking');assert.strictEqual(calls('play').length,2);""", before=page.PHONE+'app.cutin=true;app.len=6;'+OURS)
+        self.run_page(self.PHONE_START+f"""assert.strictEqual(phase(),'speaking');assert.strictEqual(calls('play').length,1);assert.deepStrictEqual(parts(),['{ONE}','{TWO}']);
+ while(phase()==='speaking'){{clock+=6000;window.__tnSaid();await flush();await flush()}}
+ assert.strictEqual(parts().join(''),'{ALL}');assert.strictEqual(calls('play').length,parts().length);""", before=page.PHONE+'app.cutin=true;app.len=6;'+OURS)
 
     def test_other_windows_wait_for_the_whole(self):
         """后半截提前要的：别的窗口要等到整段念完，不是从要的那一刻算。"""

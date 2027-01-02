@@ -75,7 +75,7 @@ function recallChoices(){voice.value=recall('speaker')||'xiaoyi';if(!voice.value
 recallChoices();muted=chosenMute();
 let gateLater=0;
 const syncGate=()=>{const v=gateLeast();(plain||cutter).setLeast?.(v);if(plain)cutter.setLeast?.(Math.max(v,.015));clearTimeout(gateLater);if(!NATIVE&&ear&&ear.high!==gateHigh()){if(cutting||cutter.talking)gateLater=setTimeout(syncGate,1000);else swapEar()}};      // 过了默认那一格，收音方式不同，重开一次；话说到一半的说完再换
-window.addEventListener('tower.voice.prefs',()=>{recallChoices();syncGate();if(recall('mediaAt')==='0'){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer)}if(byName()){freeUntil=0;called=''}if(!auto.checked&&speaking())hush();giveOrTake();syncEar()});
+window.addEventListener('tower.voice.prefs',e=>{recallChoices();syncGate();if(e?.detail&&'wake' in e.detail)setWay(e.detail.wake==='1');if(recall('mediaAt')==='0'){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer)}if(byName()){freeUntil=0;called=''}if(!auto.checked&&speaking())hush();giveOrTake();syncEar()});
 window.addEventListener('storage',e=>{if(e.key==='tower.voice.gateAt')syncGate()});
 
 function holdOff(ms){restUntil=Math.max(restUntil,Date.now()+ms)}   // 先不听；只延长不缩短
@@ -439,7 +439,7 @@ async function ask(text,heard,prior){
    speakAs(sent.voice);
    settleDown(sent);
    if(sent.tune&&!retune(sent.tune))sent.spoken=sent.full||sent.spoken;
-   if(!waitingForWake()&&'wake' in sent)setWay(sent.wake);
+   if(!waitingForWake()&&'wake' in sent)setWay(sent.wake,false);
    finish();keepNote(text);if(sent.spoken)addNote('bot',sent.spoken,MINI?sent.links:false);showPending(sent.pending);
    const keep=!('wake' in sent&&sent.wake),quiet=hushed;
    await visit(sent.open,sent.spoken,current,()=>{

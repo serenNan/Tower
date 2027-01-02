@@ -2,15 +2,18 @@
 对外还是一整段：总长、念到第几秒都按整段算，打断、接着念、认自己的声音都照旧。"""
 
 JS = r'''
-const HEAD=8,PART=60,WHOLE=24,LATE_MS=12000;      // 头一截至少几个字，后面每截至少几个字；不到 WHOLE 个字的不分；念完了最多再等下一截多久
-// 只在一句说完处分，引号里的不分；最后剩几个字的并进前一截
+const HEAD=8,PART=20,MAX=32,WHOLE=24,LATE_MS=12000;      // 头一截至少几个字，后面每截约 20 字按句号切、超 32 字遇逗号也切；不到 WHOLE 个字的不分；念完了最多再等下一截多久
+// 优先在句末标点分，超过 MAX 字时遇逗号顿号也分，引号里的不分；最后剩几个字的并进前一截
 function pieces(text){
  if(text.length<WHOLE||!OURS.includes(voice.value)||state?.windows!=='ready')return [text];
  const got=[];let from=0,quoted=0;
  for(let i=0;i<text.length;i++){
   if(/[「『“《（(]/.test(text[i]))quoted++;else if(/[」』”》）)]/.test(text[i]))quoted=Math.max(0,quoted-1);
-  if(quoted||!/[。！？!?；]/.test(text[i])||/[。！？!?；」』”）)]/.test(text[i+1]||''))continue;
-  if(i+1-from>=(got.length?PART:HEAD)){got.push(text.slice(from,i+1));from=i+1}
+  if(quoted)continue;
+  const end=/[。！？!?；]/.test(text[i])&&!/[。！？!?；」』”）)]/.test(text[i+1]||'');
+  const mid=!end&&got.length&&i+1-from>=MAX&&/[，,、：:]/.test(text[i])&&!/[，,、：:」』”）)]/.test(text[i+1]||'');
+  if(!end&&!mid)continue;
+  if(mid||i+1-from>=(got.length?PART:HEAD)){got.push(text.slice(from,i+1));from=i+1}
  }
  const rest=text.slice(from);
  if(rest.length>=HEAD)got.push(rest);else if(rest&&got.length)got[got.length-1]+=rest;

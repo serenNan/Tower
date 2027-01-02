@@ -1000,3 +1000,28 @@ class VoiceWeb(Base):
                 self.assertIs(routes._desk_muted(), True)
         self.assertEqual(self.post('mute', '{"muted":false}'), 200)
         self.assertIs(routes._desk_muted(), False)
+
+    def test_desk_wake_endpoint_and_sync(self):
+        """电脑端开口方式同步：严格校验、三态持久化、local:true 防外网误伤、电脑语音切换同步服务端。"""
+        self.assertIsNone(routes._desk_wake())
+        for bad in ('{}', '{"wake":"bad"}', '{"wake":"1","extra":1}', '{"wake":"1","local":"yes"}'):
+            self.assertEqual(self.post('wake', bad), 400)
+        self.assertEqual(self.post('wake', '{"wake":"1","local":true}'), 200)
+        self.assertEqual(json.loads(self.payload), dict(ok=True, desk_wake='1'))
+        self.assertEqual(routes._desk_wake(), '1')
+        with patch.object(routes, 'is_public_request', return_value=True):
+            self.assertEqual(self.post('wake', '{"wake":"","local":true}'), 200)
+            self.assertEqual(routes._desk_wake(), '1', '外网他机同步不误改本机')
+            self.assertEqual(self.post('wake', '{"wake":""}'), 200)
+            self.assertEqual(routes._desk_wake(), '')
+        pane = dict(pane_id='w1:p1', channel='web', agent='pi')
+        with patch.object(routes.front, 'find_front_pane', return_value=pane), \
+                patch.object(routes.front, 'panes', return_value=[]), \
+                patch.object(routes.bridge, 'status', return_value={}), \
+                patch.object(routes.diary, 'recent', return_value=[]), \
+                patch.object(routes.dispatch, 'news', return_value=None):
+            self.assertEqual(self.post('talk', '{"text":"切换到唤醒模式","pane_id":"w1:p1"}'), 200)
+            self.assertEqual(routes._desk_wake(), '1')
+            self.assertEqual(self.post('talk', '{"text":"切换到实时模式","pane_id":"w1:p1"}'), 200)
+            self.assertEqual(routes._desk_wake(), '')
+            self.assertEqual(json.loads(self.req('GET', '/voice/m')[1])['desk_wake'], '')

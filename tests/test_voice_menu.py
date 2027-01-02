@@ -93,7 +93,7 @@ class VoiceMenuLayout(unittest.TestCase):
 let open=async path=>{await page.goto('http://tower.test'+path);await page.waitForTimeout(300)},
  see=()=>page.evaluate(()=>{for(let one of document.querySelector('tower-voice').shadowRoot.getAnimations())if(one.id==='glide')one.finish();let id=x=>document.querySelector('tower-voice').shadowRoot.getElementById(x),r=id('orb').getBoundingClientRect(),menu=id('menu'),m=menu.getBoundingClientRect(),set=document.getElementById('stg');
   return {ball:[r.left+r.width/2,r.top+r.height/2].map(Math.round),size:Math.round(r.width),open:!menu.hidden,inside:m.left>=0&&m.top>=0&&m.right<=innerWidth&&m.bottom<=innerHeight,covers:m.left<r.right&&r.left<m.right&&m.top<r.bottom&&r.top<m.bottom,where:[m.left,m.top].map(Math.round),items:[...menu.querySelectorAll('button')].map(b=>b.textContent),knob:+id('knob').value,
-   low:Math.min(...[...menu.querySelectorAll('input,button')].map(b=>b.getBoundingClientRect().height)),settings:!set.hidden,tab:set.querySelector('.stg-tab[aria-selected=true]').textContent,slider:+set.querySelector('[data-voice-size]').value,usual:set.querySelector('[data-voice-usual]').disabled,place:localStorage.getItem('tower.voice.place'),asked:asked.filter(url=>url.startsWith('/voice')&&!url.includes('far=1')).length,mutes:asked.filter(url=>url==='/voice/mute').length,escapes}}),
+   low:Math.min(...[...menu.querySelectorAll('input,button')].map(b=>b.getBoundingClientRect().height)),settings:!set.hidden,tab:set.querySelector('.stg-tab[aria-selected=true]').textContent,slider:+set.querySelector('[data-voice-size]').value,usual:set.querySelector('[data-voice-usual]').disabled,place:localStorage.getItem('tower.voice.place'),asked:asked.filter(url=>url.startsWith('/voice')&&!url.includes('far=1')).length,mutes:asked.filter(url=>url==='/voice/mute').length,wakes:asked.filter(url=>url==='/voice/wake').length,escapes}}),
  menu=async()=>{let {ball:[x,y]}=await see();await page.mouse.click(x,y,{button:'right'});await page.waitForTimeout(60);return see()},
  pick=async text=>{await page.evaluate(text=>[...document.querySelector('tower-voice').shadowRoot.querySelectorAll('#menu button')].find(b=>b.textContent===text).click(),text);await page.waitForTimeout(80);return see()},
  slide=async(px,where='tower-voice #knob')=>{let r=await page.locator(where).boundingBox(),x=v=>r.x+8+(v-28)/68*(r.width-16),now=await page.locator(where).inputValue();await page.mouse.move(x(+now),r.y+r.height/2);await page.mouse.down();await page.mouse.move(x((+now+px)/2),r.y+r.height/2);await page.mouse.move(x(px),r.y+r.height/2);await page.mouse.up();await page.waitForTimeout(60);return see()};
@@ -126,7 +126,8 @@ await open('/s');let out={};'''+act+'return out;', {'width': 390, 'height': 844}
         self.assertEqual(got['after']['items'][2], '切到实时模式')
         self.assertEqual(got['real'], '')
         self.assertEqual(got['back']['items'][2], '切到唤醒模式')
-        self.assertEqual(got['back']['asked'], 0)
+        self.assertEqual(got['back']['wakes'], 1)
+        self.assertEqual(got['back']['asked'] - got['back']['wakes'], 0, '只同步电脑端模式，不能误开语音')
 
     def test_output_mute_survives_navigation(self):
         got = self.page('''await menu();await pick('静音');await open('/todo');out.after=await menu();await pick('取消静音');out.back=await menu();''')

@@ -36,7 +36,7 @@ STATE_JS = r'''
 function render(data){
  if(state&&state.pane_id!==data.pane_id){cancelQuestion();resetLog()}
  if(data.running)channel=data.channel||'phone';
- state=data;syncRemoteMute(data);draw(data);voiceDue();showPending(data.pending);showLog(data.log||[]);syncEar();if(data.restarting)sayRestart(data.restarting);tell(data.news);
+ state=data;syncRemoteMute(data);syncRemoteWake(data);draw(data);voiceDue();showPending(data.pending);showLog(data.log||[]);syncEar();if(data.restarting)sayRestart(data.restarting);tell(data.news);
 }
 async function refresh(){
  if(document.hidden||reading||busy||leaving)return;reading=true;const current=version,held=claims;
@@ -79,7 +79,7 @@ if(DESK){
  window.addEventListener('pagehide',()=>{pass('used',String(usedAt));unseen()});window.addEventListener('pageshow',chase);
  queueMicrotask(chase);                         // 一到就报：刚翻过来接着说下一句也翻得动
 }
-const holdOn=()=>{if(document.hidden&&!NATIVE&&own&&!leaving&&!idle()){const at=version;fetch('/voice/m?far=1',{headers}).then(r=>r.ok?r.json():null).then(d=>d&&at===version&&syncRemoteMute(d)).catch(()=>{})}};      // 被挡住了，但话还没说完、没念完：报一声还在用，顺带同步远程静音
+const holdOn=()=>{if(document.hidden&&!NATIVE&&own&&!leaving&&!idle()){const at=version;fetch('/voice/m?far=1',{headers}).then(r=>r.ok?r.json():null).then(d=>{if(d&&at===version){syncRemoteMute(d);syncRemoteWake(d)}}).catch(()=>{})}};      // 被挡住了，但话还没说完、没念完：报一声还在用，顺带同步远程静音和模式
 function leaveScreen(){
  if(handedOver())return;
  if(telling&&loading)stopAudio();if(state)syncEar();   // 结果还没念出声就切走：停下，还回去

@@ -488,6 +488,12 @@ for line in sys.stdin:
         self.assertEqual(audio.clean_for_speech('第一句。'+'二'*230), '第一句。')
         self.assertEqual(len(audio.clean_for_speech('好'*300)), 220)
 
+    def test_for_tts_cleans_symbols_for_clarity(self):
+        """朗读前把斜杠、艾特、短括号、连续引号洗成自然停顿，保留英文编号斜杠。"""
+        self.assertEqual(audio._for_tts('做成「页内抽屉/大弹窗资料卡」，优先出「@ 机器人」'), '做成「页内抽屉、大弹窗资料卡」，优先出「艾特机器人」')
+        self.assertEqual(audio._for_tts('所有的「你做：」「你拍」「你答」'), '所有的「你做」、「你拍」、「你答」')
+        self.assertEqual(audio._for_tts('改派给 L（已唤醒接手），A/B 方案。'), '改派给 L，已唤醒接手，A/B 方案。')
+
     def test_long_english_is_read_out(self):
         """英文一个字母不顶一个汉字：一句英文曾经被当成超长，退回上一个句号，只念了开头「那我念啦。」五个字。"""
         text = ('那我念啦。The quick brown fox jumps over the lazy dog, and then it runs through the tall green grass '

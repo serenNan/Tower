@@ -1876,6 +1876,20 @@ class VoicePageJs(unittest.TestCase):
  server.down=true;els.muteDesk.onclick();await flush();server.down=false;
  assert.strictEqual(els.muteDesk.attrs['aria-pressed'],'true','失败回滚');''')
 
+    def test_wake_mode_survives_broken_localstorage_and_syncs(self):
+        """即使 localStorage 卡死抛错，内存兜底仍能切到实时模式并同步服务端；电脑端同步 desk_wake，手机端不受影响。"""
+        self.run_js('''
+ assert.strictEqual(els.wayName.attrs['aria-pressed'],'true');
+ els.wayFree.onclick();await flush();
+ assert.deepStrictEqual([els.wayFree.attrs['aria-pressed'],els.wayName.attrs['aria-pressed']],['true','false'],'localStorage 写失败也能切回实时模式');
+ assert.deepStrictEqual(posts.at(-1),['wake',{wake:'',local:true}]);
+ server.m.desk_wake='1';await refresh();
+ assert.strictEqual(els.wayName.attrs['aria-pressed'],'true','服务端模式同步到电脑端');''',
+            before="store['tower.voice.wake']='1';localStorage.setItem=()=>{throw Error('QuotaExceededError')};server.m.desk=true;server.m.desk_wake='1';")
+        self.run_js('''
+ server.m.desk=false;server.m.desk_wake='1';await refresh();
+ assert.strictEqual(els.wayFree.attrs['aria-pressed'],'true','手机端不被电脑端模式误改');''')
+
 
 if __name__ == '__main__':
     unittest.main()

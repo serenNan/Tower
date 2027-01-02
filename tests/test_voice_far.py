@@ -79,11 +79,11 @@ class FarWeb(Web):
              patch.object(routes, '_active', 'phone'), patch.object(routes, '_news', return_value=None), patch.object(routes.audio.windows, 'resume'), patch.object(routes.record, 'left'), \
              patch.object(routes.direct, 'handle', return_value=OPENED), patch.object(routes.mirror_send, 'send') as send:
             self.assertNotIn('near', look('phone', ''))
-            self.assertEqual(look('desk', '&far=1&desk=0'), dict(go=None, near=True, desk=True, desk_muted=None))
+            self.assertEqual(look('desk', '&far=1&desk=0'), dict(go=None, near=True, desk=True, desk_muted=None, desk_wake=None))
             self.assertEqual(self.post('talk', json.dumps(dict(text='在电脑上打开论文完善', pane_id='w1:p1')), **{'X-Voice-Page': 'phone'}), 200)
             got = json.loads(self.payload)
             self.assertEqual((got['spoken'], got.get('open')), ('电脑上打开论文完善', None))
-            self.assertEqual(look('desk', '&far=1&desk=3'), dict(go='/s/w1:p1', near=True, desk=True, desk_muted=None))
+            self.assertEqual(look('desk', '&far=1&desk=3'), dict(go='/s/w1:p1', near=True, desk=True, desk_muted=None, desk_wake=None))
             self.assertEqual(look('desk', '&far=1&desk=3')['go'], None)
             look('desk', '&far=1&desk=gone')
             self.assertEqual(self.post('talk', json.dumps(dict(text='在电脑上打开论文完善', pane_id='w1:p1')), **{'X-Voice-Page': 'phone'}), 200)
