@@ -4,7 +4,7 @@ import json
 from tower_plugins.voice.talk.voice_wake import CALL, PLAIN
 
 JS = ''.join(f"const {name}=new RegExp({json.dumps(rule, ensure_ascii=False)},'s');" for name, rule in (('CALL', CALL), ('PLAIN', PLAIN)))+r'''
-const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
+const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeRetry=null,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；wakeRetry：同步失败保留本地选择下轮重试；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
 const currentWake=()=>wakeBroken?wakeMode:(recall('wake')??wakeMode);
 const saveWake=val=>{wakeMode=val;try{localStorage.setItem('tower.voice.wake',val);wakeBroken=localStorage.getItem('tower.voice.wake')!==val}catch{wakeBroken=true}};
 const waitingForWake=()=>currentWake()==='once';
@@ -36,22 +36,29 @@ function markMediaAudio(level){
 }
 const byName=()=>waitingForWake()||manualByName()||mediaGuarding();
 async function syncDeskWake(value){
- wakePending=value;
+ wakePending=value;wakeRetry=null;
  if(wakeBusy)return;
  wakeBusy=true;
  if(!busy)version++;
+ let want=value;
  try{
   while(wakePending!==null){
-   const want=wakePending;wakePending=null;
+   want=wakePending;wakePending=null;
    await request('/voice/wake',{wake:want,local:true});
    if(state)state.desk_wake=want;
   }
   if(!busy)version++;
- }catch{wakePending=null}
+ }catch(error){
+  wakeRetry=wakePending!==null?wakePending:want;wakePending=null;toast(error.message);
+ }
  wakeBusy=false;
 }
 function syncRemoteWake(data){
  if(!data||!('desk_wake' in data)||wakeBusy||wakePending!==null)return;
+ if(wakeRetry!==null){
+  if(data.desk){const retry=wakeRetry;wakeRetry=null;syncDeskWake(retry)}
+  return;
+ }
  const now=currentWake();
  if(data.desk_wake===null){
   if(data.desk&&now&&!wakeMigrated){wakeMigrated=true;syncDeskWake(now)}
@@ -71,7 +78,7 @@ function settleRest(){
  talked();syncEar();
 }
 window.addEventListener('storage',event=>{
- if(event.key==='tower.voice.wake'){wakeMode=event.newValue||'';wakeBroken=false;if(waitingForWake())settleRest();else paint();return}
+ if(event.key==='tower.voice.wake'){if(!busy)version++;wakeMode=event.newValue||'';wakeBroken=false;wakeRetry=null;if(waitingForWake())settleRest();else paint();return}
  if(event.key==='tower.voice.mediaAt'){if(event.newValue==='0'){mediaGuardUntil=0;clearTimeout(mediaGuardTimer)}else if(mediaGuarding())scheduleMediaPaint();paint();return}
  if(event.key==='tower.voice.mediaGuard'){if(mediaGuarding())scheduleMediaPaint();else clearTimeout(mediaGuardTimer);paint()}
 });
@@ -123,5 +130,5 @@ async function askMac(clip){
   const run=transcribe(...one);if(data.hailed)await run;
  }finally{done()}
 }
-function setWay(on,sync=true){const val=on?'1':'';saveWake(val);freeUntil=0;called='';if(!on){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer);remember('mediaAt','0')}talked();syncEar();if(sync&&isDesk())syncDeskWake(val)}
+function setWay(on,sync=true){const val=on?'1':'';saveWake(val);freeUntil=0;called='';if(!on){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer);remember('mediaAt','0')}talked();syncEar();if(sync&&isDesk())syncDeskWake(val);else if(!busy)version++}
 '''

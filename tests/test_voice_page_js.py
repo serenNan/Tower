@@ -56,6 +56,7 @@ const locks=[];global.fetch=async(url,opts={})=>{
  if(name==='style'){if(opts.method!=='POST')return ok({styles:server.styles});if(server.full)return {ok:false,json:async()=>({ok:false,error:'没存下'})};return ok({text:body.text.trim()})}
  if(name==='rules')return ok({rules:server.rules});
  if(name==='news'){Object.assign(server.m,{tell:body.tell!=='ask',scope:body.tell});return ok({})}
+ if(name==='wake'){server.m.desk_wake=body.wake;return ok({desk_wake:body.wake})}
  if(name==='m')return ok(server.m);
  if(name==='transcribe')return server.busy-->0?ok({ok:false,error:'正在识别另一段'}):ok(server.heard);
  if(name==='heard')return ok(server.stolen?{ok:false,quiet:true,elsewhere:true}:server.echo?{text:body.text}:server.heard);
@@ -1877,15 +1878,35 @@ class VoicePageJs(unittest.TestCase):
  assert.strictEqual(els.muteDesk.attrs['aria-pressed'],'true','失败回滚');''')
 
     def test_wake_mode_survives_broken_localstorage_and_syncs(self):
-        """即使 localStorage 卡死抛错，内存兜底仍能切到实时模式并同步服务端；电脑端同步 desk_wake，手机端不受影响。"""
+        """即使 localStorage 卡死抛错，内存兜底仍能切到实时模式并同步服务端；覆盖升级迁移、跨页旧查询、失败重试与手机隔离。"""
+        # 1) localStorage 写失败仍可切换并同步服务端，且失败时 toast 并保留本地选择、下轮自动重试
         self.run_js('''
  assert.strictEqual(els.wayName.attrs['aria-pressed'],'true');
- els.wayFree.onclick();await flush();
- assert.deepStrictEqual([els.wayFree.attrs['aria-pressed'],els.wayName.attrs['aria-pressed']],['true','false'],'localStorage 写失败也能切回实时模式');
+ server.down=true;els.wayFree.onclick();await flush();
+ assert.deepStrictEqual([els.wayFree.attrs['aria-pressed'],els.wayName.attrs['aria-pressed']],['true','false'],'写失败+服务端挂了也保留本地实时模式');
+ assert.ok(toast(),'同步失败要提示');
+ server.down=false;server.m.desk_wake='1';await refresh();await flush();
+ assert.strictEqual(els.wayFree.attrs['aria-pressed'],'true','下轮刷新不被旧值覆盖，而是自动补报');
  assert.deepStrictEqual(posts.at(-1),['wake',{wake:'',local:true}]);
  server.m.desk_wake='1';await refresh();
- assert.strictEqual(els.wayName.attrs['aria-pressed'],'true','服务端模式同步到电脑端');''',
+ assert.strictEqual(els.wayName.attrs['aria-pressed'],'true','服务端新模式正常同步到电脑端');''',
             before="store['tower.voice.wake']='1';localStorage.setItem=()=>{throw Error('QuotaExceededError')};server.m.desk=true;server.m.desk_wake='1';")
+        # 2) 升级迁移：服务端 desk_wake=null 时，电脑本地已有 '1' 自动上报一次
+        self.run_js('''
+ assert.strictEqual(els.wayName.attrs['aria-pressed'],'true');
+ assert.deepStrictEqual(posts.at(-1),['wake',{wake:'1',local:true}],'未设过时保留电脑本地模式并上报');''',
+            before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake=null;")
+        # 3) 跨页 storage 切换作废在途 /voice/m 旧查询，不被旧 '1' 盖回；休眠 once 也能同步
+        self.run_js('''
+ server.m.desk=true;server.m.desk_wake='1';await refresh();
+ server.hold.m=[];const stale=refresh();await flush();
+ store['tower.voice.wake']='';for(const fn of wins.storage)fn({key:'tower.voice.wake',newValue:''});
+ server.hold.m[0](ok({...server.m,desk:true,desk_wake:'1'}));await stale;delete server.hold.m;
+ assert.strictEqual(store['tower.voice.wake'],'','跨页切实时后，旧 /voice/m 晚到不能盖回 1');
+ server.m.desk_wake='once';await refresh();
+ assert.strictEqual(store['tower.voice.wake'],'once','休眠 once 也能同步');''',
+            before="const wins={storage:[]};window.addEventListener=(k,fn)=>{(wins[k]||=[]).push(fn)};store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
+        # 4) 手机端不被电脑端 desk_wake 误改
         self.run_js('''
  server.m.desk=false;server.m.desk_wake='1';await refresh();
  assert.strictEqual(els.wayFree.attrs['aria-pressed'],'true','手机端不被电脑端模式误改');''')

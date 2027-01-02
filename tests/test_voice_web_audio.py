@@ -493,6 +493,7 @@ for line in sys.stdin:
         self.assertEqual(audio._for_tts('做成「页内抽屉/大弹窗资料卡」，优先出「@ 机器人」'), '做成「页内抽屉、大弹窗资料卡」，优先出「艾特机器人」')
         self.assertEqual(audio._for_tts('所有的「你做：」「你拍」「你答」'), '所有的「你做」、「你拍」、「你答」')
         self.assertEqual(audio._for_tts('改派给 L（已唤醒接手），A/B 方案。'), '改派给 L，已唤醒接手，A/B 方案。')
+        self.assertEqual(audio._for_tts('选项是/否/取消，函数 f(x) 发给 test@qq.com'), '选项是、否、取消，函数 f(x) 发给 test@qq.com')
 
     def test_long_english_is_read_out(self):
         """英文一个字母不顶一个汉字：一句英文曾经被当成超长，退回上一个句号，只念了开头「那我念啦。」五个字。"""

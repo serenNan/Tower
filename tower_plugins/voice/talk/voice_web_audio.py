@@ -157,12 +157,12 @@ def _local(text, pace=0, loud=0):
 
 
 def _for_tts(text):
-    """合成语音前把斜杠、艾特、括号、连续引号洗成自然停顿，减少克隆声音吐字含糊。"""
-    text = re.sub(r'@\s*(?=[\u4e00-\u9fffA-Za-z])', '艾特', text)
-    text = re.sub(r'([\u4e00-\u9fff])[/／]([\u4e00-\u9fff])', r'\1、\2', text)
+    """合成语音前把斜杠、艾特、中文短括号、连续引号洗成自然停顿，减少克隆声音吐字含糊。"""
+    text = re.sub(r'(?<![A-Za-z0-9._%+-])@\s*(?=[\u4e00-\u9fffA-Za-z])', '艾特', text)
+    text = re.sub(r'(?<=[\u4e00-\u9fff])[/／](?=[\u4e00-\u9fff])', '、', text)
     text = re.sub(r'[:：](?=[」』”])', '', text)
     text = re.sub(r'([」』”])([「『“])', r'\1、\2', text)
-    text = re.sub(r'[（(]([^（）()]{1,30})[）)]', r'，\1，', text)
+    text = re.sub(r'（([^（）]{1,30})）', r'，\1，', text)
     text = re.sub(r'[，,]{2,}', '，', text)
     text = re.sub(r'[，,]+([。！？!?；;：:])', r'\1', text)
     text = re.sub(r'([。！？!?；;：:])[，,]+', r'\1', text)

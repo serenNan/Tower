@@ -97,6 +97,7 @@ var root=function(){return document.querySelector('#stg #voicePrefs')};
 var get=function(k){try{return localStorage.getItem('tower.voice.'+k)}catch(e){return null}};
 var put=function(k,v){try{localStorage.setItem('tower.voice.'+k,String(v))}catch(e){}window.dispatchEvent(new Event('tower.voice.prefs'))};
 var scopeNow='sent',testing=false;
+var wakeMem=null;
 var canTry=function(){return !window.webkit?.messageHandlers?.towerVoice&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia};
 function draw(){
  var r=root();if(!r)return;
@@ -111,7 +112,7 @@ function draw(){
  var txt=p?(p>0?'快 ':'慢 ')+Math.abs(p)+'%':'正常';
  if(pr){pr.value=p;pr.setAttribute('aria-valuetext',txt)}
  if(pv)pv.textContent=txt;if(pb)pb.disabled=!p;
- var wk=get('wake')||'',on=wk==='1'||wk==='once';
+ var wk=wakeMem!==null?wakeMem:(get('wake')||''),on=wk==='1'||wk==='once';
  r.querySelectorAll('[data-vp-wake]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.vpWake==='1')===on))});
  var wn=r.querySelector('[data-vp-wake-note]');
  if(wn)wn.textContent=wk==='once'?'已休眠，叫一次「小克」或「小白」恢复实时对话':on?'没叫的不理，念着时也只有叫「小克」或「小白」能打断':'开口就算，念着时说话会打断它';
@@ -162,7 +163,7 @@ document.addEventListener('click',function(e){
  if(t.closest('[data-vp-pace-reset]')){put('pace',0);draw();return}
  if(t.closest('[data-vp-gate-try]')){window.__tnMicTest&&window.__tnMicTest();return}
  if(t.closest('[data-vp-gate-reset]')){put('gateAt',20);draw();return}
- if((b=t.closest('[data-vp-wake]'))){var w=b.dataset.vpWake;put('wake',w);if(!w)put('mediaAt','0');window.dispatchEvent(new CustomEvent('tower.voice.prefs',{detail:{wake:w}}));draw();return}
+ if((b=t.closest('[data-vp-wake]'))){var w=b.dataset.vpWake;put('wake',w);wakeMem=get('wake')===w?null:w;if(!w)put('mediaAt','0');window.dispatchEvent(new CustomEvent('tower.voice.prefs',{detail:{wake:w}}));draw();return}
  if((b=t.closest('[data-vp-scope]'))){setScope(b.dataset.vpScope);return}
 });
 // 边说边调：条子是现在的音量，竖条是门槛，同一把尺；连着两下（约 80 毫秒）都超过才算，和真在听时一样
