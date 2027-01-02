@@ -45,19 +45,20 @@ async function syncDeskWake(value,retrying=false){
  try{
   while(wakePending!==null){
    want=wakePending;wakePending=null;gen=wakeGen;
-   await request('/voice/wake',{wake:want,local:true});
-   if(gen!==wakeGen){wakeBusy=false;return}
+   try{
+    await request('/voice/wake',{wake:want,local:true});
+   }catch(error){
+    if(gen!==wakeGen)continue;
+    wakeRetry=wakePending!==null?wakePending:want;wakeRetryAt=Date.now();wakePending=null;
+    remember('wakeRetry',String(wakeRetryAt));
+    if(!retrying)toast(error.message);
+    return;
+   }
+   if(gen!==wakeGen)continue;
    if(state)state.desk_wake=want;
   }
   if(gen===wakeGen){wakeRetry=null;wakeRetryAt=0;remember('wakeRetry','');if(!busy)version++}
- }catch(error){
-  if(gen===wakeGen){
-   wakeRetry=wakePending!==null?wakePending:want;wakeRetryAt=Date.now();wakePending=null;
-   remember('wakeRetry',String(wakeRetryAt));
-   if(!retrying)toast(error.message);
-  }
- }
- wakeBusy=false;
+ }finally{wakeBusy=false}
 }
 function syncRemoteWake(data){
  if(!data||!('desk_wake' in data)||wakeBusy||wakePending!==null)return;

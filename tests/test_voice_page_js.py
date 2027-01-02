@@ -1911,13 +1911,31 @@ class VoicePageJs(unittest.TestCase):
  assert.strictEqual(count('wake'),before,'在途旧失败被代次号丢弃，不再补报');
  assert.strictEqual(store['tower.voice.wake'],'1');''',
             before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
-        # 3) 多窗口共享待补报标记：10 秒内挡住旧值覆盖，超 10 秒新页自动接手补报并清标记
+        # 3) 同页连点（唤醒→实时），无论首条 POST 成功还是失败，第二条新值都必须接着发出去且不卡死
+        for first_ok in (True, False):
+            reply = "ok({desk_wake:'1'})" if first_ok else "{ok:false,status:503,json:async()=>({ok:false,error:'没存下'})}"
+            self.run_js(f'''
+ server.hold.wake=[];els.wayName.onclick();await flush();
+ els.wayFree.onclick();await flush();
+ assert.strictEqual(server.hold.wake.length,1,'首条在途时排队不并发');
+ server.hold.wake[0]({reply});await flush();
+ assert.strictEqual(server.hold.wake.length,2,'首条结束立刻续发最新值');
+ server.hold.wake[1](ok({{desk_wake:''}}));delete server.hold.wake;await flush();
+ assert.deepStrictEqual(posts.filter(p=>p[0]==='wake').map(p=>p[1].wake),['1','']);
+ server.m.desk_wake='once';await refresh();
+ assert.strictEqual(store['tower.voice.wake'],'once','续发完成后仍正常跟随服务端');''',
+                before="server.m.desk=true;server.m.desk_wake='';")
+        # 4) 多窗口共享待补报标记：10 秒内挡住旧值覆盖，超 10 秒新页自动接手补报并清标记，且重试成功后旧 /voice/m 不闪回
         self.run_js('''
  store['tower.voice.wake']='';store['tower.voice.wakeRetry']=String(clock);
  await refresh();
  assert.strictEqual(store['tower.voice.wake'],'','10 秒内另一窗口在办，不拿旧值覆盖');
- clock+=11000;await refresh();await flush();
- assert.deepStrictEqual(posts.at(-1),['wake',{wake:'',local:true}],'超 10 秒由新页接手补报');
+ server.hold.wake=[];clock+=11000;await refresh();await flush();
+ assert.strictEqual(server.hold.wake.length,1,'超 10 秒由新页接手补报');
+ server.hold.m=[];const stale=refresh();await flush();
+ server.hold.wake[0](ok({desk_wake:''}));delete server.hold.wake;await flush();
+ server.hold.m[0](ok({...server.m,desk:true,desk_wake:'1'}));await stale;delete server.hold.m;
+ assert.strictEqual(store['tower.voice.wake'],'','重试成功后旧 /voice/m 晚到不闪回');
  assert.strictEqual(store['tower.voice.wakeRetry'],'','补报成功后清标记');''',
             before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
         # 4) 升级迁移：服务端 desk_wake=null 时，电脑本地已有 '1' 自动上报一次
