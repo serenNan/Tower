@@ -1,11 +1,12 @@
 """任意会话里 @ 机器人直达投递（休眠自动唤醒、回复原位回显），以及机器人会话里 @ 同归属任务会话。"""
+import re
 import uuid
 
 from tower_app.features.web.core import mirror_peer_envelope as say
 from . import launch, memo, snapshot, store
 
 _STATE_RANK = {"online": 0, "waiting": 1, "running": 2, "sleeping": 3, "offline": 4}
-_MAX_TEXT = 4000
+_PANE_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 
 
 def _asks(bot_id):
@@ -46,12 +47,12 @@ def call_bot(sender_pane, bot_id, text):
     pid = str(sender_pane or "").strip()
     bid = str(bot_id or "").strip()
     body = str(text or "").strip()
+    if pid and not _PANE_RE.match(pid):
+        raise ValueError("来源会话标识无效")
     if not bid:
         raise ValueError("请先选要呼叫的机器人")
     if not body:
         raise ValueError("请先写要发给它的内容")
-    if len(body) > _MAX_TEXT:
-        raise ValueError(f"一次最多发 {_MAX_TEXT} 字")
     data = snapshot.snapshot()
     if data is None:
         raise launch.Refused("会话服务暂不可用，请稍后再试", 503)
@@ -63,16 +64,21 @@ def call_bot(sender_pane, bot_id, text):
     if not bot["pane"]:
         why = bot["self_run"] or f"「{bot['name']}」还没启动，请先在侧栏点它启动"
         raise launch.Refused(why, 409)
-    sender_name = (data["live"].get(pid) or [pid or "其他会话"])[0]
-    wrapped = say.envelope(sender_name, body, pid)
+    live_sender = data["live"].get(pid) if pid else None
+    reply_pane = pid if live_sender else ""
+    sender_name = live_sender[0] if live_sender else "其他会话"
+    wrapped = say.envelope(sender_name, body, reply_pane)
+    max_say = getattr(snapshot.sessions, "MAX_SAY", 4000)
+    if len(wrapped) > max_say:
+        raise ValueError("消息太长，请精简一点再发")
     was_sleeping = bot["state"] == "sleeping"
     run_id = uuid.uuid4().hex[:8]
     status, detail = snapshot.sessions.send(bot["pane"], wrapped)
     if status not in (200, 202):
-        store.log_event(run_id, "call", f"from={pid or '-'} to={bot['id']} status={status}", ok=False)
+        store.log_event(run_id, "call", f"from={reply_pane or '-'} to={bot['id']} status={status}", ok=False)
         code = int(status) if isinstance(status, int) and 400 <= status < 600 else 502
         raise launch.Refused(str(detail or "没发出去，请稍后再试"), code)
-    store.log_event(run_id, "call", f"from={pid or '-'} to={bot['id']} woke={int(was_sleeping)} status={status}")
+    store.log_event(run_id, "call", f"from={reply_pane or '-'} to={bot['id']} woke={int(was_sleeping)} status={status}")
     snapshot.invalidate_cache()
     return {"ok": True, "id": bot["id"], "bot": bot["name"], "pane": bot["pane"], "woke": was_sleeping}
 
@@ -109,7 +115,7 @@ CSS = """
 .btat-rc-b{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
 .btat-rc-go{margin-left:auto;height:26px;padding:0 9px;border:0;border-radius:7px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font:600 12px/1 var(--sans);cursor:pointer}
 .btat-rc-go:hover{background:color-mix(in srgb,var(--acc) 22%,transparent)}
-@media(max-width:899px),(pointer:coarse){.btat-it{min-height:44px;font-size:13.5px}.btat-sw,.btat-rc-go{min-height:40px}.btat-chip button{width:28px;height:28px}}
+@media(max-width:899px),(pointer:coarse){.btat-it{min-height:44px;font-size:13.5px}.btat-sw,.btat-rc-go{min-height:40px}.btat-chip button{position:relative;width:28px;height:28px}.btat-chip button::after{content:"";position:absolute;inset:-6px}}
 """
 
 JS = r"""
@@ -198,6 +204,7 @@ JS = r"""
     }
     removeAtToken();
     close();
+    var haExit=document.querySelector("#haTbar button");if(haExit)haExit.click();  // 与总管「下属在问」接管互斥
     target=b;errMsg="";
     paintBar();
     var el=box();if(el)el.focus();
@@ -261,7 +268,11 @@ JS = r"""
       .then(function(d){
         if(!d||p!==cur())return;
         loaded=true;enabled=!!d.enabled;hub=d.hub||"";bots=d.bots||[];tasks=d.tasks||[];
-        if(target){var fresh=bots.find(function(x){return x.id===target.id});if(fresh)target=fresh;paintBar()}
+        if(target){
+          var fresh=bots.find(function(x){return x.id===target.id});
+          if(!fresh||!fresh.can_call){var gone=target.name;clearTarget();if(typeof ltToast==="function")ltToast("「"+gone+"」已下线或不可呼叫")}
+          else{target=fresh;paintBar()}
+        }
         checkInput();
         if(typeof btMemoAsk==="function")btMemoAsk(p,d);
         if(typeof btMail==="function")btMail(p,d);
@@ -319,6 +330,16 @@ JS = r"""
     var list=items(),entry=list[parseInt(b.dataset.atI,10)];
     if(entry)pick(entry);
   });
+  window.addEventListener("keydown",function(e){
+    if(!open||e.isComposing||e.keyCode===229||ime||e.key!=="Escape")return;
+    if(document.querySelector("dialog[open],#cfm:not([hidden]),#bt-card-veil:not([hidden])"))return;
+    e.preventDefault();e.stopImmediatePropagation();close();
+  },true);
+  var prevEsc=window.tnEsc;
+  window.tnEsc=function(e){if(open){close();e.preventDefault();e.stopImmediatePropagation();return true}return prevEsc?prevEsc(e):false};
+  document.addEventListener("click",function(e){
+    if(target&&e.target.closest&&e.target.closest(".ha-q.can-wr"))clearTarget();  // 用户点下属答题接管主框时，自动让出 @ 接管
+  },true);
   document.addEventListener("click",function(e){
     var act=e.target.closest&&e.target.closest("[data-btat]");
     if(act){

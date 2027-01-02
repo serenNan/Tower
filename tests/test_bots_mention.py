@@ -1,5 +1,6 @@
 """任意会话 @ 机器人：名单排序与排除自己、直达投递信封、休眠唤醒标记、拒绝未启动/自己、前端语法与防冲突守卫。"""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/central-hub/scripts"))
 
 import tower_app.features.web.chat.mirror_sessions  # noqa: F401
+from tower_app.features.web.core import mirror_preview
 from tower_app.plugin_api import Request
 from tower_plugins.bots import launch, mention, sidebar, web
 
@@ -86,6 +88,30 @@ class BotsMentionTest(unittest.TestCase):
             with self.assertRaises(launch.Refused) as ctx_off:
                 mention.call_bot("w1:p9", "b-off", "帮我发布")
             self.assertEqual(ctx_off.exception.status, 409)
+            with self.assertRaises(launch.Refused) as ctx_404:
+                mention.call_bot("w1:p9", "no-such", "hello")
+            self.assertEqual(ctx_404.exception.status, 404)
+            # 非法 sender_pane（含换行/空格/分号）防日志与信封注入
+            for bad_pane in ("w1:p9\nfake", "w1:p9;rm -rf", "w1:p9 extra"):
+                with self.assertRaises(ValueError):
+                    mention.call_bot(bad_pane, "b-on", "hi")
+            # 贴近 4000 字时加上信封会超过 MAX_SAY，应提前拦下
+            with self.assertRaises(ValueError):
+                mention.call_bot("w1:p9", "b-on", "a" * 3960)
+        with mock.patch.object(mention.snapshot, "snapshot", return_value=None):
+            with self.assertRaises(launch.Refused) as ctx_503:
+                mention.call_bot("w1:p9", "b-on", "hi")
+            self.assertEqual(ctx_503.exception.status, 503)
+        with (mock.patch.object(mention.snapshot, "snapshot", return_value=_fake_snap()),
+              mock.patch.object(mention.snapshot.sessions, "send", return_value=(409, "对方正卡在确认框")),
+              mock.patch.object(mention.store, "log_event")):
+            with self.assertRaises(launch.Refused) as ctx_send:
+                mention.call_bot("w1:p9", "b-on", "hi")
+            self.assertEqual(ctx_send.exception.status, 409)
+
+    def test_preview_blocks_bot_call_endpoint(self):
+        with mock.patch.dict(os.environ, {"TOWER_PREVIEW": "1"}):
+            self.assertFalse(mirror_preview.post_allowed("/bots/call"))
 
     def test_web_call_route_returns_json(self):
         req = Request("POST", "/bots/call", {}, {"pane": "w1:p9", "bot_id": "b-on", "text": "hello"}, False)
