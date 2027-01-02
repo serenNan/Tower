@@ -148,7 +148,7 @@ function botRows(b,at,x,y){const on=b.pane!=="",why=on&&!b.can_swap?whyNoSwap(b)
   {icon:"bot",label:"资料卡",run:()=>openCard(b.id)},
   {icon:"star",label:b.focus?"取消重点":"设为重点",run:()=>arrange({op:"focus",id:b.id,name:b.name,on:!b.focus},b.focus?"已取消重点，回到所在分组":"已设为重点，放大显示")},
   {icon:"folder",label:"移到分组",keep:true,run:()=>menu(at,x,y,[{note:"移到分组"}].concat(state.groups.map(g=>({label:g.name+(state.groups.some(o=>o!==g&&o.name===g.name)?"（"+(g.hub==="work"?"工作":"个人")+"）":""),on:g.id===b.group,off:g.id===b.group,run:()=>arrange({op:"move",id:b.id,name:b.name,group:g.id},"已移到「"+g.name+"」")}))))},
-  {icon:"pencil",label:"编辑",run:()=>openEdit(b)},
+  {icon:"pencil",label:"编辑",run:()=>openCard(b.id,true)},
   on?{icon:"refresh-cw",label:"换工具",off:!b.can_swap,run:()=>openGo(b,true)}:{icon:"play",label:"启动",off:!!b.self_run,run:()=>openGo(b,false)},
   why?{note:why}:!on&&b.self_run?{note:b.self_run}:null,
   !on?null:b.state==="sleeping"?{icon:"sun",label:"唤醒",run:()=>ltSleep({dataset:{pid:b.pane}},"wake")}:{icon:"moon",label:"休眠",off:!b.can_sleep,run:()=>ltSleep({dataset:{pid:b.pane}},"sleep")}]}

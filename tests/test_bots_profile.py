@@ -74,6 +74,17 @@ class BotsProfileUiTests(unittest.TestCase):
         notice = sidebar.memo_ui.chat_notice({"id": "w1:p1"}, {}, "tok", False)
         self.assertIn('id="bmAsk"', notice)
 
+    def test_edit_avatar_name_and_switches_live_inside_drawer(self):
+        js = sidebar.chat_js()
+        self.assertIn("openCard(b.id,true)", js)
+        self.assertNotIn("()=>openEdit(b)", js)
+        self.assertIn('id="bc-edit-form"', js)
+        self.assertIn('id="bc-name"', js)
+        self.assertIn('id="bc-look"', js)
+        self.assertIn('id="bc-pick"', js)
+        self.assertIn('id="bc-nosleep"', js)
+        self.assertNotIn("__LOOKS__", js)
+
 
 if __name__ == "__main__":
     unittest.main()
