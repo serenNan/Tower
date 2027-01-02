@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "会话报告标签组",
+  "version": "1.0",
+  "description": "本地讲解页（.local/handoff、.local/companies、桌面「发客户」下的 html）打开时自动归入「会话报告」标签组并切到前台。",
+  "permissions": ["tabs", "tabGroups"],
+  "background": { "service_worker": "background.js" }
+}

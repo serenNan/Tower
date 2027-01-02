@@ -1,0 +1,177 @@
+{
+ "说明": "编造的记录样例；expect 每项 = [第几秒, {任务号结尾: 类型}]，表示到那一刻应该还在跑的任务",
+ "rows": [
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:00Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0",
+      "content": "Command running in background with ID: bcmd1. Output is being written to: /tmp/x"
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:10Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_10",
+      "content": "Async agent launched successfully.\nagentId: aagent1 (internal)"
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:20Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_20",
+      "content": "Monitor started (task bmon1, expires in 10m unless the source ends first)"
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:25Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_25",
+      "content": "读到的文件：\nCommand running in background with ID: bfake1"
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:28Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_28",
+      "content": "moved"
+     }
+    ]
+   },
+   "toolUseResult": {
+    "stdout": "",
+    "backgroundTaskId": "bmove1"
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:30Z",
+   "message": {
+    "role": "user",
+    "content": "<task-notification>\n<task-id>bmon1</task-id>\n<event>completed</event>\n</task-notification>"
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:40Z",
+   "message": {
+    "role": "user",
+    "content": "<task-notification>\n<task-id>bcmd1</task-id>\n<status>completed</status>\n</task-notification>"
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:00:50Z",
+   "message": {
+    "role": "user",
+    "content": "<task-notification>\n<task-id>aagent1</task-id>\n<status>failed</status>\n</task-notification>"
+   }
+  },
+  {
+   "type": "assistant",
+   "timestamp": "2026-01-01T00:01:00Z",
+   "message": {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_60",
+      "name": "TaskStop",
+      "input": {
+       "task_id": "bmove1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:01:00Z",
+   "message": {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_60",
+      "content": "{\"message\": \"Successfully stopped task: bmove1 (npm test)\", \"task_id\": \"bmove1\"}"
+     }
+    ]
+   }
+  },
+  {
+   "type": "user",
+   "timestamp": "2026-01-01T00:01:10Z",
+   "message": {
+    "role": "user",
+    "content": "<task-notification>\n<task-id>bmon1</task-id>\n<status>killed</status>\n</task-notification>"
+   }
+  }
+ ],
+ "expect": [
+  [
+   5,
+   {
+    "bcmd1": "command"
+   }
+  ],
+  [
+   29,
+   {
+    "bcmd1": "command",
+    "aagent1": "subagent",
+    "bmon1": "monitor",
+    "bmove1": "command"
+   }
+  ],
+  [
+   45,
+   {
+    "aagent1": "subagent",
+    "bmon1": "monitor",
+    "bmove1": "command"
+   }
+  ],
+  [
+   65,
+   {
+    "bmon1": "monitor"
+   }
+  ],
+  [
+   75,
+   {}
+  ]
+ ]
+}

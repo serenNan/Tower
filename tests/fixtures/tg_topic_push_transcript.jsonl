@@ -1,0 +1,5 @@
+{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "帮我看下这个 bug"}]}}
+{"type": "assistant", "isSidechain": true, "message": {"role": "assistant", "content": [{"type": "text", "text": "子会话内部文本，不该被取到"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls"}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "a.py"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "查到了，"}, {"type": "text", "text": "已经修好，跑测试全绿。"}]}}

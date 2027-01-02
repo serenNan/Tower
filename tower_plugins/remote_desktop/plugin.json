@@ -1,0 +1,21 @@
+{
+  "id": "remote_desktop",
+  "name": "远程桌面",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "screen-share",
+  "category": "link",
+  "guest": false,
+  "description": "看会话的终端画面，或远程操作另一台电脑",
+  "permissions": [
+    "读取 .local/crossdesk.env 中的远程桌面地址与连接码",
+    "在会话页顶栏注入「看屏」按钮并提供 /remote/crossdesk 页面"
+  ],
+  "routes": {
+    "GET /remote/crossdesk": {"call": "web:page", "raw": true}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js"
+  }
+}

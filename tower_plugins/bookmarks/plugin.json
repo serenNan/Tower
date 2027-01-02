@@ -1,0 +1,25 @@
+{
+  "id": "bookmarks",
+  "name": "消息书签",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "bookmark",
+  "category": "chat",
+  "guest": false,
+  "description": "给会话中的关键结论或决策消息随手打书签与短备注，在顶栏居中浮窗与左侧提问刻度条金色高亮联动，点击直跳定位",
+  "permissions": [
+    "在会话页顶栏提供书签按钮与居中浮窗，在消息气泡上添加书签图标，并与左侧刻度条高亮联动",
+    "将书签列表持久化保存到本机 .local/，纯本地存储不调用任何模型"
+  ],
+  "routes": {
+    "POST /bookmarks/list": {"call": "web:post_list", "raw": true, "preview": "TOWER_BOOKMARKS_LOG"},
+    "POST /bookmarks/toggle": {"call": "web:post_toggle", "raw": true, "preview": "TOWER_BOOKMARKS_LOG"},
+    "POST /bookmarks/note": {"call": "web:post_note", "raw": true, "preview": "TOWER_BOOKMARKS_LOG"}
+  },
+  "provides": {
+    "chat.more_tiles": "hooks:more_tiles",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons"
+  }
+}

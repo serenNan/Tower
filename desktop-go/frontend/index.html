@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tower</title>
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<main class="box" data-state="connecting">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4 6h16M4 12h16M4 18h10"/><path class="off" d="m2 2 20 20M5.8 5.8A2 2 0 0 0 4 8v8a2 2 0 0 0 2 2h12M10 6h8a2 2 0 0 1 2 2v8"/></svg>
+  <div class="text">
+    <h1 id="title">正在连接 Tower</h1>
+    <p id="detail" role="status">马上就好</p>
+  </div>
+  <form id="form" hidden>
+    <fieldset>
+      <legend>服务地址</legend>
+      <p class="tip">可以填几个：本机的先用，其余谁先连上用谁。</p>
+      <ul id="servers"></ul>
+      <button type="button" id="add" class="sub small">添加地址</button>
+    </fieldset>
+    <fieldset class="mac">
+      <legend><label for="token">公网令牌</label></legend>
+      <p class="tip">只有 https 开头的地址才用得上，存在这台电脑的钥匙串里。</p>
+      <div class="line"><input id="token" type="password" autocomplete="off" spellcheck="false"><button type="button" id="untoken" class="sub small">清除</button></div>
+    </fieldset>
+    <fieldset class="mac">
+      <legend>安全</legend>
+      <label class="line"><span>启动时、离开 5 分钟后要验指纹或密码<small id="nolock"></small></span><input id="lock" type="checkbox"></label>
+    </fieldset>
+    <fieldset class="mac">
+      <legend>这台电脑</legend>
+      <div class="line"><span>系统通知<small id="notice" role="status"></small></span><button type="button" id="noticego" class="sub small">打开系统设置</button></div>
+      <div class="line"><span>网页缓存<small id="cache" role="status"></small></span><button type="button" id="uncache" class="sub small">清除</button></div>
+    </fieldset>
+    <p id="bad" role="alert"></p>
+  </form>
+  <div class="acts">
+    <button type="button" id="change" class="sub">设置</button>
+    <button type="button" id="main">立即重试</button>
+  </div>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

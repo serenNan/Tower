@@ -1,0 +1,19 @@
+{
+  "id": "wechat",
+  "name": "微信",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "message-circle",
+  "category": "link",
+  "description": "只看不动：查微信有没有未读、说了什么",
+  "permissions": [
+    "读取微信程序坞未读角标",
+    "后台离线本地识字读取当前微信窗口可见文本（不落盘截图、不注入、不发送）"
+  ],
+  "requires": ["voice"],
+  "provides": {
+    "wechat.dock_unread": "hooks:dock_unread",
+    "wechat.overview": "hooks:overview",
+    "wechat.format_spoken": "hooks:format_spoken"
+  }
+}

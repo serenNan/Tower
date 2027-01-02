@@ -1,0 +1,34 @@
+{
+  "id": "todo",
+  "name": "待办",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "square-check-big",
+  "category": "tasks",
+  "description": "随手记待办，能设提醒",
+  "permissions": [
+    "读写 .local/待办事项.md 清单文件",
+    "提供 /todo、/todo/m 页面与增改删接口"
+  ],
+  "nav": {
+    "path": "/todo",
+    "after": "/voice",
+    "group": "看一眼",
+    "group_after": "ledger",
+    "words": "提醒 备忘",
+    "warm": true,
+    "spare": true,
+    "rank": 40
+  },
+  "routes": {
+    "GET /todo": {"call": "web:todo_get", "raw": true},
+    "GET /todo/m": {"call": "web:todo_get", "raw": true},
+    "POST /todo": {"call": "web:todo_post", "raw": true}
+  },
+  "provides": {
+    "todo.head": "hooks:head",
+    "todo.items": "hooks:items",
+    "todo.change": "hooks:change",
+    "todo.post": "hooks:post"
+  }
+}

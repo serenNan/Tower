@@ -1,0 +1,39 @@
+{
+  "id": "command",
+  "name": "总指挥",
+  "version": "2.0.0",
+  "api": 1,
+  "icon": "network",
+  "category": "tasks",
+  "guest": false,
+  "requires": ["bots", "hub_answer"],
+  "description": "跟一个总指挥说话就能派活：它拆好发给谁、发什么，你确认才发；忙的自动排队，各会话的回报汇进同一条聊天",
+  "permissions": [
+    "读取全部会话的状态、任务计划、最后一条回复和正弹着的选择题",
+    "把你说的话、会话名单和各会话最近一句交给「设置 → 小模型」里的模型去理解；没填就用本机已配好的线路",
+    "你确认后，向你点名的会话发送消息；忙的会话排队，本轮结束后自动发",
+    "聊天、排队和运行记录写在 .local/command/，运行记录不含文字内容"
+  ],
+  "nav": {
+    "path": "/command",
+    "group": "干活",
+    "group_after": "steward",
+    "embed": false,
+    "reload": false,
+    "spare": true,
+    "words": "指挥 总指挥 多会话 派活 队列"
+  },
+  "start": "runner:start",
+  "stop": "runner:stop",
+  "routes": {
+    "GET /command": "web:page",
+    "GET /command/m": "web:feed",
+    "GET /command/detail": "web:detail",
+    "POST /command/say": {"call": "web:say", "max": 20000, "preview": "TOWER_COMMAND_DIR"},
+    "POST /command/show": {"call": "web:show", "preview": "TOWER_COMMAND_DIR"},
+    "POST /command/plan": {"call": "web:plan", "max": 400000, "preview": "TOWER_COMMAND_DIR"},
+    "POST /command/queue": {"call": "web:queue", "preview": "TOWER_COMMAND_DIR"},
+    "POST /command/answer": {"call": "web:answer", "max": 65536, "preview": "TOWER_COMMAND_DIR"},
+    "POST /command/clear": {"call": "web:clear", "preview": "TOWER_COMMAND_DIR"}
+  }
+}

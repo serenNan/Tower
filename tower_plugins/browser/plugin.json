@@ -1,0 +1,23 @@
+{
+  "id": "browser",
+  "name": "内置浏览器",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "globe",
+  "category": "link",
+  "guest": false,
+  "description": "每个会话自带一个浏览器，AI 能替你打开和操作网页",
+  "permissions": [
+    "在 Mac Tower.app 会话页注入内置浏览器入口与侧栏布局桥接",
+    "通过 ~/.tower-browser 本机通信口提供 browser_control MCP 与命令行网页操作"
+  ],
+  "provides": {
+    "chat.more_tiles": "hooks:more_tiles",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "keys.group": "hooks:keys_group",
+    "browser.add_tools": "hooks:add_tools",
+    "browser.cli_parser": "hooks:cli_parser",
+    "browser.cli_run": "hooks:cli_run"
+  }
+}

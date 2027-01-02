@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# 总管。herdr popup（prefix+g）里跑这个，任何 tab 都能呼出。
+# 固定在专用目录，这样 --continue 只会接到调度台自己的历史，不串到别的项目会话。
+# popup 关掉会杀进程，靠 --continue 接回上下文，不丢对话。
+set -e
+DIR="$HOME/.claude/hub"
+mkdir -p "$DIR"
+cd "$DIR"
+
+BRIEF='加载 central-hub skill，按它「开场汇报」那节做一次汇报：在跑的会话 / 待办 / 今天排班建议。之后我会持续在这里跟你聊跨项目调度。'
+
+# 有历史就接着聊，没有就开新的并让它先汇报一次
+if claude --channels plugin:telegram@claude-plugins-official --model fable -n "总管" --continue; then
+  exit 0
+fi
+exec claude --channels plugin:telegram@claude-plugins-official --model fable -n "总管" "$BRIEF"

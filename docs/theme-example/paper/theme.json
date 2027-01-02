@@ -1,0 +1,10 @@
+{
+  "name": "暖纸 Paper",
+  "author": "Tower 示例",
+  "modes": ["light", "dark"],
+  "description": "米白宣纸浅色与暖炭深色示例主题，仅覆盖公共变量。",
+  "preview": {
+    "light": ["#faf6ee", "#2c251d", "#9a5b25"],
+    "dark": ["#1d1914", "#ece3d5", "#e09c5a"]
+  }
+}

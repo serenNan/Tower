@@ -1,0 +1,21 @@
+{
+  "id": "remote_link",
+  "name": "外网连接",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "cloud",
+  "category": "link",
+  "description": "出门在外也能打开 Tower。关掉后外网一律进不来，分享链接和手表也会断开；同一 Wi-Fi 和 Tailscale 不受影响",
+  "permissions": [
+    "管理 cloudflared 隧道守护与 Tailscale 连接诊断日志",
+    "读写 .local/tunnel-url、.local/tunnel-watch.log、.local/tailscale-watch.log",
+    "提供 /remote-link/status 状态接口"
+  ],
+  "routes": {
+    "GET /remote-link/status": "web:status_get"
+  },
+  "provides": {
+    "remote.allow_public": "hooks:allow_public",
+    "remote.public_base": "hooks:public_base"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "handover",
+  "name": "交接",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "arrow-right-left",
+  "category": "tasks",
+  "guest": false,
+  "description": "会话太长时一键换新的，进度接着走",
+  "permissions": [
+    "读写 .local/handover/ 与 .local/handover-jobs/ 交接文档与作业状态",
+    "调用 herdr 起新会话、核对回执并关闭旧窗口",
+    "提供 /handover/*/status 与会话页一键接管入口"
+  ],
+  "routes": {
+    "GET /handover/*": {"call": "web:get_sub", "raw": true}
+  },
+  "provides": {
+    "page.css": "hooks:page_css",
+    "page.js": "hooks:page_js",
+    "chat.js": "hooks:chat_js",
+    "chat.feed": "hooks:chat_feed",
+    "chat.data_buttons": "hooks:chat_button",
+    "chat.data_menu_items": "hooks:chat_menu_item",
+    "chat.dialogs": "hooks:chat_dialog",
+    "chat.action.handover": "web:post_handover",
+    "handover.log": "hooks:log",
+    "handover.switch_tools": "handover_switch:tools",
+    "handover.switch_blocked": "handover_switch:blocked",
+    "handover.switch": "handover_switch:begin",
+    "handover.switch_status": "handover_switch:status",
+    "handover.switch_retry": "handover_switch:retry",
+    "handover.switch_cancel": "handover_switch:cancel"
+  }
+}

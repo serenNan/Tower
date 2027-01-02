@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>放视频</title>
+<!-- 视频左半红、右半蓝，带一声 440Hz。上面直接给文件；下面像 B 站那样，取回来再一段段塞给播放器。全程静音。 -->
+<style>body{margin:0;background:#fff;color:#111} video{display:block;width:320px;height:180px} button{height:30px}</style>
+<video id=file muted loop playsinline src="/clip.mp4"></video><button onclick="document.getElementById('file').requestFullscreen()">全屏</button>
+<video id=pieces muted playsinline></video>
+<script>
+const say = {}, kind = 'video/mp4; codecs="avc1.64000c, mp4a.40.2"';
+window.told = () => JSON.stringify(Object.fromEntries(['file', 'pieces'].map(name => {
+    const v = document.getElementById(name), box = v.getBoundingClientRect(), pen = Object.assign(document.createElement('canvas'), {width: 2, height: 1}).getContext('2d', {willReadFrequently: true});
+    pen.drawImage(v, 0, 0, 2, 1);
+    return [name, {can: say.can, why: say[name] || v.error?.message || '', time: v.currentTime, frames: v.getVideoPlaybackQuality().totalVideoFrames, sound: v.webkitAudioDecodedByteCount,
+        seen: [...pen.getImageData(0, 0, 2, 1).data], box: [box.x, box.y, box.width, box.height].map(value => value * devicePixelRatio)}];
+})));
+say.can = [document.createElement('video').canPlayType(kind), window.MediaSource?.isTypeSupported(kind)];
+file.play().catch(error => say.file = error.name + ' ' + error.message);
+(async () => {
+    const source = new MediaSource;
+    pieces.src = URL.createObjectURL(source);
+    await new Promise(done => source.onsourceopen = done);
+    const buffer = source.addSourceBuffer(kind), data = await (await fetch('/clip.mp4')).arrayBuffer();
+    for (let at = 0; at < data.byteLength; at += 6000) {
+        buffer.appendBuffer(data.slice(at, at + 6000));
+        await new Promise(done => buffer.onupdateend = done);
+    }
+    source.endOfStream();
+    pieces.loop = true;
+    await pieces.play();
+})().catch(error => say.pieces = error.name + ' ' + error.message);
+</script>

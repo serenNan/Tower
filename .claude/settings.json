@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_telegram_telegram__reply",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/python3 \"$HOME/Projects/Tower/skills/central-hub/scripts/tg_reply_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/Projects/Tower/.local/hub-pending.md\"; [ -f \"$f\" ] && { echo '=== 总管 pending（compact 后自动注入，先读再动）==='; head -40 \"$f\"; }"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '总管：compact 前先把在等的通知、待答项、subagent 产物路径写进 .local/hub-pending.md，只有它能活过压缩'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/python3 \"$HOME/Projects/Tower/skills/central-hub/scripts/codex_done_watch.py\"",
+            "timeout": 3700,
+            "async": true,
+            "asyncRewake": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/python3 \"$HOME/Projects/Tower/skills/central-hub/scripts/close_idle_codex.py\" --apply 2>/dev/null || true",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

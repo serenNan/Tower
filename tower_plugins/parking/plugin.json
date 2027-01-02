@@ -1,0 +1,35 @@
+{
+  "id": "parking",
+  "name": "停放",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "archive",
+  "category": "tasks",
+  "guest": false,
+  "description": "暂时不做的会话先收起来，以后原样恢复",
+  "permissions": [
+    "读写 .local/parking/ 与 .local/parking-jobs/ 停放记录与作业状态",
+    "在停放/恢复流程中调用 herdr 与台账 tasks.py",
+    "提供 /parking、/parking/* 及会话停放与恢复接口"
+  ],
+  "routes": {
+    "GET /parking": {"call": "web:get_parking", "raw": true},
+    "GET /parking/m": {"call": "web:get_feed", "raw": true},
+    "GET /parking/*": {"call": "web:get_sub", "raw": true},
+    "POST /parking/*": {"call": "web:post_sub", "raw": true}
+  },
+  "start": "hooks:start",
+  "provides": {
+    "page.css": "hooks:page_css",
+    "page.js": "hooks:page_js",
+    "chat.js": "hooks:chat_js",
+    "chat.feed": "hooks:chat_feed",
+    "chat.list_tail": "hooks:list_tail",
+    "chat.action.park": "web:post_park",
+    "sessions.action.resume": "web:post_sessions_resume",
+    "sessions.action.hint": "web:post_sessions_hint",
+    "ledger.parked_page": "hooks:ledger_parked_page",
+    "session.parked_records": "hooks:parked_records",
+    "session.parked_status": "hooks:parked_status"
+  }
+}

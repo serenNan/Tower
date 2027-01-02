@@ -1,0 +1,23 @@
+{
+  "id": "session_recap",
+  "name": "会话回顾",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "history",
+  "category": "chat",
+  "guest": false,
+  "description": "打开会话满 10 分钟或久离切回时，在顶部弹出极简小浮窗概括近期完成了什么，按消息指纹缓存不重复调用",
+  "permissions": [
+    "在会话页顶栏提供回顾图标，并在聊天区顶部弹出近期完成事项小浮窗",
+    "只读摘取当前会话最近几轮对话，调用本机小模型概括近期完成事项并缓存到 .local/"
+  ],
+  "routes": {
+    "POST /session-recap/run": {"call": "web:post_run", "raw": true, "preview": "TOWER_RECAP_LOG"}
+  },
+  "provides": {
+    "chat.more_tiles": "hooks:more_tiles",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons"
+  }
+}

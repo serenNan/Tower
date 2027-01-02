@@ -1,0 +1,22 @@
+{
+  "name": "Aura Soft",
+  "author": "Dalton Menezes / Tower",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "description": "Aura 柔和低对比深色配色",
+  "order": 60,
+  "preview": {
+    "light": [
+      "#ffffff",
+      "#0d0d0d",
+      "#7c4dff"
+    ],
+    "dark": [
+      "#21202e",
+      "#edecee",
+      "#b095e8"
+    ]
+  }
+}

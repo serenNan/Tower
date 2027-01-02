@@ -1,0 +1,4 @@
+# 项目级 MCP：只读 Windows 额度并在用户允许时派 pytest；不是 shell 入口。
+# 测试源码根固定为 Tower 主仓库；测未合入 worktree 时临时改 TOWER_REMOTE_TEST_REPO，测试后恢复且不提交。
+
+[mcp_servers]

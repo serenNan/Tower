@@ -1,0 +1,13 @@
+{
+  "id": "hello",
+  "name": "示例",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "plus",
+  "category": "other",
+  "description": "最小的插件：一个页面、一个按钮、一个数字",
+  "permissions": ["只在内存里记一个数字，不读写文件"],
+  "nav": {"path": "/hello", "after": "/todo", "group": "看一眼", "words": "例子 模板"},
+  "badge": {"call": "web:count", "unit": "次点击"},
+  "routes": {"GET /hello": "web:page", "POST /hello/add": "web:add"}
+}

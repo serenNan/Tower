@@ -1,0 +1,6 @@
+packaging/bin/
+packaging/windows/
+frontend/wailsjs/
+# 附加功能的链接，见 own.sh
+own_*
+/internal/own/

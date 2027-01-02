@@ -1,0 +1,19 @@
+{
+  "id": "ios_build",
+  "name": "手机 App 安装",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "smartphone",
+  "category": "link",
+  "description": "手机 App 的免费签名快到期时，自动重签重装",
+  "permissions": [
+    "读取本机 Xcode 描述文件与 .local/ios-reinstall.json",
+    "调用 xcodebuild / devicectl 重签并安装到已配对的 iOS 设备，失败时经事件口推手机"
+  ],
+  "notify": {
+    "ios_build": ["手机 App 续签", "自动续签失败时", "ios"]
+  },
+  "provides": {
+    "iosbuild.enabled": "api:enabled"
+  }
+}

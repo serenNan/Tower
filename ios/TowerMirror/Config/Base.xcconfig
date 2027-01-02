@@ -1,0 +1,12 @@
+// 仓库里不放任何真实地址。本机配置写在 ios/TowerMirror/Local.xcconfig（已被忽略），见 Local.xcconfig.example。
+// xcconfig 里 // 是注释，所以地址只写 host:port（不写 http://）。
+// 默认服务器地址：空格或逗号分隔的 host:port 或完整 URL（Info.plist 的 TowerDefaultServers）。
+TOWER_DEFAULT_SERVERS =
+// 旧版默认地址列表：App 里已存的地址恰好等于它时，换成 TOWER_DEFAULT_SERVERS（Info.plist 的 TowerLegacyDefaultServers）。
+TOWER_LEGACY_DEFAULT_SERVERS =
+// 要放行明文 HTTP 的具体主机名/IP（空格或逗号分隔，不带端口）：构建后写成 ATS 例外，见 Scripts/inject-ats-hosts.sh。
+TOWER_ATS_HOSTS =
+// Apple 开发者 Team ID（本机在 Local.xcconfig 填写，不进仓库）。
+TOWER_DEVELOPMENT_TEAM =
+
+#include? "../Local.xcconfig"

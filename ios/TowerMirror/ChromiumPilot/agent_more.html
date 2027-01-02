@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>传单证与选港口测试页</title>
+<style>body{font:14px sans-serif;margin:16px} p{margin:8px 0} .pop{position:absolute;background:#fff;border:1px solid #888;z-index:9} .pop div{padding:4px 12px}</style>
+<p><button id="many">上传单证</button><input id="many-file" type="file" multiple accept=".pdf,.png" hidden></p>
+<p><label>附件 <input id="one" type="file" accept="*/*"></label></p>
+<p><button id="photo">上传图片</button><input id="photo-file" type="file" accept="image/*" hidden></p>
+<p><button id="folder">上传文件夹</button><input id="folder-file" type="file" webkitdirectory hidden></p>
+<p><button id="later">稍后选文件</button> <button id="plain">不是上传</button></p>
+<p id="got">还没收到</p>
+<p><label>起运港 <input id="pol" role="combobox" aria-controls="ports" aria-expanded="false" autocomplete="off"></label></p>
+<p><label>栏一<input></label> <label>栏二<input></label> <label>栏三<input></label></p>
+<p><label>栏四<input></label> <label>栏五<input></label> <a href="/second">离开本页</a></p>
+<script>
+const at = id => document.getElementById(id);
+for (const input of document.querySelectorAll('input[type=file]')) input.addEventListener('change', async () => {
+  const rows = await Promise.all([...input.files].map(async file => file.name + '=' + (await file.text()).slice(0, 20)));
+  at('got').textContent = '收到 ' + rows.join('，');
+  input.value = '';
+});
+for (const [button, input] of [['many','many-file'],['photo','photo-file'],['folder','folder-file']])
+  at(button).onclick = () => at(input).click();
+// 网页先忙一会儿才要文件：动作早就返回了。
+at('later').onclick = () => setTimeout(() => at('many-file').click(), 1200);
+at('plain').onclick = () => at('got').textContent = '点了别的按钮';
+// 仿船公司的港口框：只按城市名搜，打全名什么都搜不到。
+const ports = ['Shanghai (Shanghai), China CY','Shanghai (Shanghai), China SD','Shanghaiguan (Hebei), China CY',
+  'Busan, Korea CY','Rotterdam Maasvlakte II','Rotterdam World Gateway','Ningbo (Zhejiang), China CY','Ningbo (Zhejiang), China SD'];
+let pop, timer, last = '';
+const close = () => { pop?.remove(); pop = null; };
+at('pol').oninput = () => {
+  close(); clearTimeout(timer);
+  const typed = at('pol').value.toLowerCase();
+  // 找 Port 开头的港口时，每重打一遍就卡两秒半：换短词没有总时限的话，三轮下来会被当成网页没有响应。
+  const slow = typed === 'p' && last.startsWith('port') ? performance.now() + 2500 : 0;
+  while (performance.now() < slow);
+  last = typed;
+  if (!typed) return;
+  timer = setTimeout(() => {
+    const hits = ports.filter(name => name.split(/[ ,(]/)[0].toLowerCase().startsWith(typed));
+    pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'ports'; pop.setAttribute('role','listbox');
+    const box = at('pol').getBoundingClientRect(); pop.style.left = box.left+'px'; pop.style.top = box.bottom+scrollY+'px';
+    // 找宁波时候选一个一个冒出来：电脑忙的时候，真网站就是这样。
+    hits.forEach((name, index) => { const row = document.createElement('div'); row.textContent = name; row.setAttribute('role','option');
+      row.onmousedown = event => { event.preventDefault(); at('pol').value = name; close(); };
+      const list = pop; if (index && typed === 'ningbo') setTimeout(() => list.append(row), 300 * index); else pop.append(row); });
+    if (!hits.length) pop.textContent = 'No results found';
+    document.body.append(pop);
+  }, 300);
+};
+at('pol').onblur = close;
+</script></html>

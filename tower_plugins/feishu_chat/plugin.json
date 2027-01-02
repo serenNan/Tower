@@ -1,0 +1,23 @@
+{
+  "id": "feishu_chat",
+  "name": "飞书消息",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "send",
+  "category": "link",
+  "description": "查飞书消息；要发送时先让你再确认一次",
+  "permissions": [
+    "调用本机 lark-cli 查询飞书会话、消息与联系人（未登录时只读回退桌面无障碍）",
+    "在用户显式二次确认后经 lark-cli 发送飞书消息"
+  ],
+  "requires": ["voice"],
+  "provides": {
+    "feishu.dock_unread": "hooks:dock_unread",
+    "feishu.overview": "hooks:overview",
+    "feishu.search_messages": "hooks:search_messages",
+    "feishu.chat_messages": "hooks:chat_messages",
+    "feishu.format_spoken": "hooks:format_spoken",
+    "feishu.prepare_send": "hooks:prepare_send",
+    "feishu.execute_send": "hooks:execute_send"
+  }
+}

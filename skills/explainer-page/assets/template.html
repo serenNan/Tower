@@ -1,0 +1,59 @@
+<!-- 停用：讲解页一律写 .md（用 template.md）。本文件只作看板点图放大脚本与手机表格样式的对照件（tests/test_mirror_live.py 校验），AI 不要用它起稿。 -->
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>#会话编号 单号 会话标题 · 事项</title><style>
+:root{color-scheme:dark;--ink:#e8e6e3;--dim:#9a9a9a;--line:#3b3b3b;--red:#ff6b5e;--redbg:#2a1512;--green:#4ade80;--greenbg:#0f2418;--blue:#8fbfff;--paper:#161616;--bg:#0a0a0a}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 56px}
+h1{font-size:18px;line-height:1.3;margin:0 0 3px}
+.state{font-size:11.5px;color:var(--dim);margin:0 0 12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:0 0 10px}
+.card.c{border-left:3px solid var(--ink)}
+.card.i{border-left:3px solid var(--red)}
+.card.a{border-left:3px solid var(--blue)}
+h2{font-size:13.5px;margin:0 0 4px;color:#cfcfcf}
+h2 .n{color:var(--dim);margin-right:5px}
+p{margin:0}
+p+p{margin-top:4px}
+b.key{background:#3a3410;color:#ffe98a;padding:0 1px}
+figure{margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px}
+img{max-width:100%;height:auto}
+figcaption{font-size:12.5px;color:#d6d4d0;margin-top:6px;line-height:1.5}
+figcaption .t{font-weight:700;color:var(--red)}
+.shot{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:7px;background:var(--paper);-webkit-overflow-scrolling:touch}
+.shot img{display:block;max-width:none;height:auto}
+/* .zoom img 的宽度和 left/top 是示例，按当前真实图调整并渲染确认可读；不要原样套用 */
+.zoom{position:relative;height:170px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+.zoom img{display:block;position:absolute;max-width:none;height:auto;width:1012px;left:-22px;top:-269px}
+.hint{font-size:11px;color:var(--dim);margin-top:3px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin:0 0 8px}
+details>summary{cursor:pointer;padding:9px 12px;font-size:13.5px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--dim)}
+details[open]>summary::before{content:"▾ "}
+details>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+details .body{padding:0 12px 10px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:5px 0}
+th,td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}
+th{background:#1e1e1e}
+@media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}thead,tbody{display:table;width:100%;border-collapse:collapse}th,td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left;min-width:7em;overflow-wrap:anywhere}}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+.legend{font-size:11.5px;color:var(--dim);margin-top:4px}
+.old{color:var(--red);font-weight:700}
+.new{color:var(--green);font-weight:700}
+a{color:var(--blue)}
+.byline{font-size:11px;color:var(--dim);line-height:1.55;margin-top:5px}
+.zm{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.92);overflow:auto;padding:12px;cursor:zoom-out;-webkit-overflow-scrolling:touch}
+.zmb{display:inline-block;min-width:100%}.zm img{display:block;max-width:none;height:auto}
+@media(max-width:400px){.wrap{padding:10px 10px 48px}h1{font-size:17px}}
+.problem{font-size:13px;line-height:1.45;margin:0 0 9px}.problem p+p{margin-top:2px}
+</style></head><body><main class="wrap"><h1>#会话编号 单号 会话标题 · 事项</h1><p class="state">材料时点：【日期】 · 验证/部署状态：【据源填写】</p>
+<!-- 仅「问题单」页保留下面这块；方案页、结果页整块删掉 -->
+<div class="problem"><p><strong>本单问题：</strong>【实际错值 → 正确值或预期】</p><p><strong>问题类型：</strong>【只留有证据的主因，附大白话解释】</p><p><strong>原因：</strong>【一句证据支持的根因；未知写待定位】</p></div>
+<section class="card c"><h2>结论</h2><p>【≤3 行大白话：是什么问题、怎么办；影响说不清时另加一块「对你的影响」】</p></section>
+<section class="card a"><h2>要你拍的事</h2><p>【编号，每件一行，写选项和建议；没有写「无」】</p></section>
+<!-- 有真实截图才保留 figure；没有就整块删掉 -->
+<figure><div class="shot"><img src="【本页可达的真实截图】" alt="【图里是什么】"></div><figcaption>【这张图证明哪一点】</figcaption></figure>
+<section class="card"><h2>改前 / 改后</h2><table><thead><tr><th>事项</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>【一行一件事】</td><td class="old">【改前】</td><td class="new">【改后；没有证据写「未提供」】</td></tr></tbody></table></section>
+<details><summary>展开完整说明</summary><div class="body"><section id="s1"><h2>改了什么</h2><p>【按模块一句话；区分计划/已做】</p></section><section id="s2"><h2>依据</h2><p>【≤5 条关键数字 + 出处】</p></section><section id="s3"><h2>附录</h2><p>【完整图、完整 diff、长表、来源哈希、材料时点】</p></section></div></details>
+</main><!--图放大：点击任意 <img> 在遮罩里按原始尺寸显示、可滚动平移；点遮罩/Esc 关闭。新页直接放图即可，点图放大；.zoom 旧写法照样能用（旧页带 .zoom 的图没有 click 时也能点）。--><script>(function(){function zr(e){if(e.target.closest&&e.target.closest(".zm"))return;e.preventDefault();e.stopPropagation();var o=document.createElement("div");o.className="zm";var b=document.createElement("div");b.className="zmb";b.appendChild(e.target.cloneNode());o.appendChild(b);document.body.appendChild(o);function k(v){if(v.key==="Escape")c()}function c(){o.remove();document.removeEventListener("keydown",k)}o.addEventListener("click",c);document.addEventListener("keydown",k)}document.addEventListener("click",function(e){if(e.target.tagName==="IMG"){var o=document.querySelector(".zm");if(!o)zr(e)}});addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.querySelector(".zm");if(o)o.remove()}})})();</script></body></html>

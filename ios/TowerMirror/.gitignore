@@ -1,0 +1,5 @@
+# 本机默认服务器地址等（模板见 Local.xcconfig.example）
+Local.xcconfig
+# 带附加源码的工程，由 Scripts/project.sh 生成
+/Own*
+/TowerOwn.xcodeproj/

@@ -1,0 +1,27 @@
+{
+  "id": "messages",
+  "name": "会话互发消息",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "messages-square",
+  "category": "tasks",
+  "description": "会话之间互相发消息，记住谁带着谁",
+  "permissions": [
+    "读写本机消息库与父子关系表",
+    "通过 herdr 向其他会话终端发送消息",
+    "自动登记组长页签内新建子会话的父子归属"
+  ],
+  "start": "auto_parent:start",
+  "stop": "auto_parent:stop",
+  "provides": {
+    "mcp.tools": "mcp_entry:register_tools",
+    "mcp.service": "mcp_entry:build_service",
+    "mcp.transport": "mcp_entry:make_transport",
+    "mcp.assignee_resolver": "mcp_entry:assignee_resolver",
+    "sessions.parent_graph": "pane_graph:apply_from_store",
+    "sessions.inherit_hubs": "pane_graph:inherit_hubs",
+    "sessions.pane_parents": "pane_parent:load",
+    "sessions.parent_cache_clear": "pane_parent:clear_cache",
+    "peer.deliver": "say:deliver"
+  }
+}

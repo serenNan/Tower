@@ -1,0 +1,39 @@
+{
+  "id": "sleep",
+  "name": "闲置休眠",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "moon",
+  "category": "tasks",
+  "guest": false,
+  "description": "久没用的会话提示你休眠，省内存，随时唤醒",
+  "permissions": [
+    "读写 .local/sleep/ 配置、快照与活跃时间戳",
+    "后台定时巡检闲置会话并标记建议；点休眠时调用 herdr 优雅退出，或原地唤醒",
+    "提供 /sleep/config 与会话页休眠/唤醒/免休眠入口"
+  ],
+  "routes": {
+    "GET /sleep/config": {"call": "web:get_config", "raw": true},
+    "POST /sleep/config": {"call": "web:post_config", "raw": true}
+  },
+  "start": "hooks:start",
+  "stop": "hooks:stop",
+  "provides": {
+    "page.css": "hooks:page_css",
+    "chat.css": "hooks:page_css",
+    "page.js": "hooks:page_js",
+    "chat.feed": "hooks:chat_feed",
+    "chat.data_buttons": "hooks:chat_button",
+    "chat.data_menu_items": "hooks:chat_menu_item",
+    "chat.dialogs": "hooks:chat_dialog",
+    "chat.action.sleep": "web:post_sleep",
+    "chat.action.wake": "web:post_wake",
+    "chat.action.sleep_exempt": "web:post_exempt",
+    "chat.action.sleep_dismiss": "web:post_dismiss",
+    "chat.notice": "hooks:chat_notice",
+    "session.sleep_exempt_names": "hooks:exempt_names",
+    "session.set_sleep_exempt": "hooks:set_exempt",
+    "session.sleep_suggested": "hooks:suggested",
+    "session.activity_touch": "hooks:touch_activity"
+  }
+}

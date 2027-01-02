@@ -1,0 +1,8 @@
+{
+  "name": "tower-share-guard",
+  "private": true,
+  "description": "分享沙箱守卫用的官方沙箱运行器（访客轮命令在其中执行）",
+  "dependencies": {
+    "@anthropic-ai/sandbox-runtime": "0.0.83"
+  }
+}

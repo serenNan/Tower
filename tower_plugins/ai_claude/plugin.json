@@ -1,0 +1,15 @@
+{
+  "id": "ai_claude",
+  "name": "Claude Code",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "asterisk",
+  "category": "chat",
+  "description": "接入 Claude Code：看对话、切模型、回退、审批、新建会话",
+  "permissions": [
+    "只读本机 Claude Code 的会话记录与命令/技能目录",
+    "你在网页上发消息、新建会话、切模型、回退、审批或转后台时，替你操作它的终端窗格；切模型后把全局默认设置改回原样",
+    "提供 Claude Code Stop 钩子写入看板状态"
+  ],
+  "ai": {"key": "claude", "module": "tool", "plain_send": false}
+}

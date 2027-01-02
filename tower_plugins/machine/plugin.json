@@ -1,0 +1,28 @@
+{
+  "id": "machine",
+  "name": "机器状态",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "activity",
+  "category": "link",
+  "description": "看处理器、内存和负载，能一键瘦身",
+  "permissions": [
+    "定期采集本机与 Windows 负载、内存和进程信息",
+    "经白名单动作清理残留进程或切换测试分担"
+  ],
+  "routes": {
+    "GET /perf.json": {"call": "web:perf_json", "raw": true},
+    "GET /perf/history.json": "web:perf_history",
+    "POST /perf/action": {"call": "web:perf_action", "max": 1024}
+  },
+  "start": "api:start",
+  "stop": "api:stop",
+  "provides": {
+    "page.css": "api:page_css",
+    "page.html": "api:page_html",
+    "page.js": "api:page_js",
+    "nav.dock_btn": "api:dock_btn",
+    "machine.sim_asked": "api:sim_asked",
+    "machine.preview_start": "api:start"
+  }
+}

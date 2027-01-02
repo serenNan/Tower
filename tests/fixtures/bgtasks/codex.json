@@ -1,0 +1,132 @@
+{
+ "说明": "编造的记录样例；expect 每项 = [第几秒, {任务号结尾: 类型}]，表示到那一刻应该还在跑的任务",
+ "rows": [
+  {
+   "timestamp": "2026-01-01T00:00:00Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call",
+    "name": "exec_command",
+    "call_id": "c1",
+    "arguments": "{\"cmd\": \"npm test\"}"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:05Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call_output",
+    "call_id": "c1",
+    "output": "Chunk ID: 1a2b\nWall time: 1.0 seconds\nProcess running with session ID 42\nOutput:\n"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:06Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call",
+    "name": "exec_command",
+    "call_id": "c2",
+    "arguments": "{\"cmd\": \"cat log\"}"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:07Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call_output",
+    "call_id": "c2",
+    "output": "Process running with session ID 77\n"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:20Z",
+   "type": "response_item",
+   "payload": {
+    "type": "message",
+    "role": "developer",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "<command_sessions>\nCurrent command sessions\n42: running\n</command_sessions>"
+     }
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:30Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call",
+    "name": "write_stdin",
+    "call_id": "c3",
+    "arguments": "{\"session_id\": 42, \"chars\": \"\"}"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:31Z",
+   "type": "response_item",
+   "payload": {
+    "type": "function_call_output",
+    "call_id": "c3",
+    "output": "Chunk ID: 1a2b\nWall time: 1.0 seconds\nProcess exited with code 0\nOutput:\n"
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:40Z",
+   "type": "response_item",
+   "payload": {
+    "type": "message",
+    "role": "developer",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "<command_sessions>\nCurrent command sessions\n50: running\n</command_sessions>"
+     }
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-01-01T00:00:50Z",
+   "type": "response_item",
+   "payload": {
+    "type": "message",
+    "role": "developer",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "<command_sessions>\nCurrent command sessions\n50: exited; poll to collect\n</command_sessions>"
+     }
+    ]
+   }
+  }
+ ],
+ "expect": [
+  [
+   8,
+   {
+    "42": "command"
+   }
+  ],
+  [
+   25,
+   {
+    "42": "command"
+   }
+  ],
+  [
+   35,
+   {}
+  ],
+  [
+   45,
+   {
+    "50": "command"
+   }
+  ],
+  [
+   55,
+   {}
+  ]
+ ]
+}

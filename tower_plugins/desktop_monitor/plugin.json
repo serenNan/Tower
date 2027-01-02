@@ -1,0 +1,13 @@
+{
+  "id": "desktop_monitor",
+  "name": "桌面监控",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "eye",
+  "category": "notify",
+  "description": "盯着电脑上弹出的消息通知，重要的转告你",
+  "permissions": [
+    "读取 .local/desktop-monitor/ 配置与状态文件",
+    "运行本机桌面通知探针并转发告警消息"
+  ]
+}

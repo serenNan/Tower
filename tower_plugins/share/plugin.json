@@ -1,0 +1,39 @@
+{
+  "id": "share",
+  "name": "分享",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "share-2",
+  "category": "link",
+  "description": "生成链接，让别人查看或参与一个会话",
+  "permissions": [
+    "读写 .local/shared-sessions.sqlite3 分享记录与私聊内容",
+    "开放 /share/* 外部访客链接入口（自带令牌、IP 锁与设备校验）",
+    "启动本机 Unix socket 供会话内 Agent 连接访客电脑"
+  ],
+  "start": "web:start",
+  "stop": "web:stop",
+  "public": {"prefix": "/share", "get": "web:public_get", "post": "web:public_post"},
+  "routes": {
+    "GET /api/shares": {"call": "web:shares_list", "raw": true},
+    "GET /api/shares/chat": {"call": "web:chat_list", "raw": true},
+    "GET /api/shares/chat/img": {"call": "web:chat_img_get", "raw": true},
+    "POST /api/shares": {"call": "web:shares_create", "raw": true},
+    "POST /api/shares/update": {"call": "web:shares_update", "raw": true},
+    "GET /api/shares/switch": {"call": "web:switch_options", "raw": true},
+    "POST /api/shares/switch": {"call": "web:switch_act", "raw": true},
+    "POST /api/shares/bridge": {"call": "web:shares_bridge", "raw": true},
+    "POST /api/shares/revoke": {"call": "web:shares_revoke", "raw": true},
+    "POST /api/shares/approve": {"call": "web:shares_approve", "raw": true},
+    "POST /api/shares/chat": {"call": "web:chat_send", "raw": true},
+    "POST /api/shares/chat/img": {"call": "web:chat_img_post", "raw": true}
+  },
+  "provides": {
+    "share.move_session": "web:move_session",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons",
+    "chat.menu_items": "hooks:chat_menu_items",
+    "chat.list_marks": "hooks:chat_list_marks"
+  }
+}

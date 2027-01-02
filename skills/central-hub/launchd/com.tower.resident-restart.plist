@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 草稿：安装与加载须用户另行授权。08:00 按本机时区执行。 -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tower.resident-restart</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>__REPO__/skills/central-hub/scripts/resident_restart.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>8</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key><string>__HOME__</string>
+        <key>HERDR_ENV</key><string>1</string>
+        <key>HERDR_SOCKET_PATH</key><string>__HOME__/.config/herdr/herdr.sock</string>
+        <key>PYTHONDONTWRITEBYTECODE</key><string>1</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__REPO__/.local/resident-restart-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/.local/resident-restart-launchd.err</string>
+</dict>
+</plist>

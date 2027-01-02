@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>反例 private-otpcode</title>
+<style>body{font:14px sans-serif;margin:12px} .box{display:inline-block;width:150px;height:26px;border:0;font-size:16px} .row{margin:4px 0}
+/* 每种要遮的东西用一种纯色，截图里不该出现 */
+#otp{background:#f0f} #aria{background:#0ff} #drawn{background:#ff0;color:#000;position:relative} #drawn input{opacity:0;position:absolute;inset:0;width:100%}
+#slow{background:#0f0;transition:opacity 3s} #list div,.pop div{padding:2px 8px} .pop{position:absolute;background:#fff;color:#000;z-index:9}</style>
+<h1 style="background:#ff8000;margin:4px 0">反例</h1>
+<div class="row"><input id="otp" class="box" name="otpCode" value="private-otpcode"> <input class="box" id="slow" name="cardNumber" value="private-cardno">
+ <input id="aria" class="box" aria-hidden="true" tabindex="-1" name="smsCode" value="private-smscode"></div>
+<div class="row"><div id="drawn" class="box"><input name="verifyCode" value="private-drawn"><span>private-drawn</span></div>
+ <div role="slider" tabindex="0" aria-label="验证码" aria-valuenow="7788" aria-valuetext="private-slider">滑块</div></div>
+<div class="row" contenteditable="true" aria-label="短信验证码">private-rich</div>
+<p style="background:#f00;width:300px">您输入的是 private-otpcode，请核对</p>
+<p>核对 private-closed</p><input><x-closed></x-closed><textarea aria-label="支付口令" rows="1">private-note</textarea>
+<label>银行卡<select><option>private-6222</option><option>private-6228</option></select></label>
+<iframe src="/inner" width="220" height="40"></iframe> <iframe id="foreign" type="application/pdf" width="220" height="40"></iframe> <iframe id="nested" src="/nested" width="220" height="40"></iframe>
+<div class="row"><label>变身框<input id="flip" value="flip-origin"></label> <label>半路变身<input id="midway"></label></div>
+<div class="row"><label>跳格一<input id="hop"></label> <label>旁边框<input id="other"></label></div>
+<div class="row"><label>限长框<input id="short" maxlength="3"></label> <button id="submit" value="a">提交限长</button>
+ <button id="hovered" value="a">悬停就改</button>
+ <label>改钮框<input id="switcher"></label> <button id="switched" value="a">提交改钮</button> <a href="#x"><button id="linked">链接里的按钮</button></a></div>
+<x-swap></x-swap>
+<div class="row"><label>全选就跑<input id="runner" value="原文"></label> <iframe id="catcher" src="/catcher" width="120" height="26"></iframe> <button id="vanish">一按就没</button></div>
+<div class="row"><label>会反悔<select id="regret"><option>反悔甲</option><option>反悔乙</option></select></label>
+ <label id="turnlabel"><span>普通下拉</span><select id="turn"><option>普通甲</option></select></label> <button id="turnit">变成卡</button></div>
+<div class="row"><div id="deaf" role="combobox" tabindex="0" aria-label="点了没用" aria-controls="deaflist" style="width:120px;height:24px;border:1px solid">上海</div>
+ <label>搜了没用<input id="mute" role="combobox" aria-controls="mutelist" style="width:90px"></label>
+ <label>来得晚<input id="late" role="combobox" aria-controls="latelist" style="width:90px"></label>
+ <label>一点就收<input id="shy" role="combobox" value="上海港" style="width:90px"></label></div>
+<div class="row" style="width:900px;font-size:8px"><input aria-label="口令" value="638291">说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字说明文字638291<input id="cut"></div>
+<div class="row" style="width:900px;font-size:8px"><input aria-label="手机号">验证码已经发出请注意查收稍后可以重发已经发出请注意查收稍后可以重发已经发出请注意查收稍后可以重发已经发出请注意查收稍后可以重发已经发出请注意查收稍后可以重发已经发出请注意查收稍后可以重发<input value="730164"></div>
+<div class="row"><label>选不了<input id="full" role="combobox" aria-controls="fulllist" style="width:90px"></label></div>
+<div class="row"><label>型号<input id="model" role="combobox" aria-controls="modellist" style="width:90px"></label></div>
+<div class="row"><span id="swapbox"><label>失焦换新<input></label></span> <button id="reswap">提交换新</button></div>
+<div class="row"><label>轮换下拉<select id="spin"><option>甲项</option><option>乙项</option><option>丙项</option></select></label></div>
+<div class="row"><div id="lazy" role="combobox" tabindex="0" aria-label="没加载的下拉" aria-expanded="false" style="width:160px;height:24px;border:1px solid">请选择</div>
+ <div id="list" role="listbox" aria-label="别的列表"><div role="option">同名项</div><div role="option">其他项</div></div></div>
+<div class="row"><div id="leave" role="combobox" tabindex="0" aria-label="会跳走的下拉" style="width:160px;height:24px;border:1px solid">请选择</div></div>
+<div class="row"><button id="mark">写标记</button> <span id="marked"></span></div>
+<div style="height:80px"></div>
+<div style="position:fixed;left:0;right:0;bottom:0;height:36px;background:#888">贴底工具栏</div>
+<script>
+const at = id => document.getElementById(id), hit = name => fetch('/hit?' + name);
+at('foreign').src = location.href.replace('127.0.0.1','localhost').replace('/guard','/inner');
+at('flip').onfocus = () => at('flip').type = 'password';
+at('midway').oninput = () => { if (at('midway').value.length === 2) at('midway').type = 'password'; hit('midway' + at('midway').value.length); };
+at('hop').oninput = () => at('other').focus();
+for (const type of ['keydown','keyup','input']) at('other').addEventListener(type, () => hit('other'));
+at('submit').onclick = () => hit('submit'); at('switched').onclick = () => hit('switched'); at('linked').onclick = event => { event.preventDefault(); hit('linked'); };
+at('switcher').oninput = () => at('switched').value = 'b';
+at('hovered').onclick = () => hit('hovered'); at('hovered').onpointerenter = () => at('hovered').value = 'b';
+// 一全选就把焦点挪进旁边的框架。
+at('runner').onselect = () => at('catcher').contentDocument.querySelector('input').focus();
+at('vanish').onpointerdown = () => { hit('vanish'); at('vanish').remove(); };
+at('regret').onchange = () => at('regret').selectedIndex = 0;
+at('turnit').onclick = () => { at('turnlabel').firstChild.textContent = '银行卡'; at('turn').innerHTML = '<option>private-6229</option>'; };
+// 列表里的选项点了没反应；列表外面同时冒出一段像选项的文字。
+at('deaf').onclick = () => { if (document.querySelector('#deaflist')) return;
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'deaflist'; pop.setAttribute('role','listbox');
+  pop.innerHTML = '<div role="option">上海港</div><div role="option">宁波港</div>'; at('deaf').append(pop);
+  const stray = document.createElement('p'); stray.textContent = '外面的字'; stray.onclick = () => hit('stray'); document.body.append(stray); };
+// 搜索能出选项，但点了没反应。
+at('mute').oninput = () => { document.querySelector('#mutelist')?.remove(); const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'mutelist';
+  pop.setAttribute('role','listbox'); pop.innerHTML = '<div role="option">青岛港</div>'; pop.onmousedown = event => event.preventDefault(); at('mute').after(pop); };
+// 自己的列表一秒后才来，旁边先冒出同名的热门推荐。
+at('late').onclick = () => { if (document.querySelector('#latelist')) return;
+  const hot = document.createElement('div'); hot.setAttribute('role','listbox'); hot.innerHTML = '<div role="option">大连港 CNDLC</div>';
+  hot.onclick = () => hit('hot'); document.body.append(hot);
+  setTimeout(() => { const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'latelist'; pop.setAttribute('role','listbox');
+    pop.innerHTML = '<div role="option">大连港 CNDLC</div>'; pop.onclick = () => { at('late').value = '大连港 CNDLC'; pop.remove(); }; at('late').after(pop); }, 1000); };
+// 一按选项就失焦收起列表，选项没收到点击，框里留着搜索词或原值。
+at('shy').onclick = at('shy').oninput = () => { document.querySelector('#shylist')?.remove(); const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'shylist';
+  pop.setAttribute('role','listbox'); pop.innerHTML = '<div role="option">上海</div>'; pop.onclick = () => hit('shy'); at('shy').after(pop); };
+at('shy').onblur = () => document.querySelector('#shylist')?.remove();
+// 选项点了被拒绝，只在框边上冒出一句带选项名的提示。
+at('full').onclick = () => { if (document.querySelector('#fulllist')) return; const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'fulllist';
+  pop.setAttribute('role','listbox'); pop.innerHTML = '<div role="option">厦门港 CNXMN</div>'; at('full').after(pop);
+  pop.onclick = () => { const tip = document.createElement('small'); tip.innerHTML = '<strong>厦门港</strong><span style="opacity:0;transition:opacity .2s 1s">暂不可选</span>'; setTimeout(() => tip.lastChild.style.opacity = 1, 20); pop.replaceWith(tip); }; };
+// 搜索只给前几条，每次隔一会儿才换新结果，第二次搜同一个字更慢；少打一个字时搜不到要的那个。
+let query, asked = 0; at('model').oninput = () => { clearTimeout(query); const text = at('model').value, late = text === 'AB12' && asked++ ? 1500 : 300;
+  const found = {AB1:['AB10','AB11','AB120'],AB12:['AB12','AB120'],AB120:['AB120','AB1201'],'BX-7':['BX-70','BX-7'],'BX-':['BX-1','BX-7'],'BX-7 L':['BX-7 L']}[text] || [];
+  query = setTimeout(() => { document.querySelector('#modellist')?.remove(); if (!found.length) return;
+    const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'modellist'; pop.setAttribute('role','listbox');
+    pop.innerHTML = found.map(name => `<div role="option">${name}</div>`).join('');
+    pop.onmousedown = event => { hit('model-' + event.target.textContent); at('model').value = event.target.textContent; pop.remove(); }; at('model').after(pop); }, late); };
+// 失焦校验把输入框整个换成新的，新框是空的。
+at('swapbox').querySelector('input').onblur = () => { at('swapbox').innerHTML = '<label>失焦换新<input></label>'; };
+at('reswap').onclick = () => hit('reswap');
+class Closed extends HTMLElement { connectedCallback() {
+  this.attachShadow({mode:'closed'}).innerHTML = '<label>动态码<input value="private-closed" style="background:#0f0;width:120px;height:26px;border:0"></label><iframe src="'
+    + location.href.replace('127.0.0.1','localhost').replace('/guard','/inner') + '" width="120" height="30"></iframe><x-inner></x-inner>';
+}}
+// 封闭组件里再套一个开放组件。
+customElements.define('x-inner', class extends HTMLElement { connectedCallback() {
+  this.attachShadow({mode:'open'}).innerHTML = '<input name="cardNumber" value="private-innermost" style="background:#0f0;width:100px;height:26px;border:0">';
+}});
+customElements.define('x-closed', Closed);
+class Swap extends HTMLElement { connectedCallback() {
+  const root = this.attachShadow({mode:'closed'});
+  root.innerHTML = '<div style="display:flex"><button id="a" style="width:90px">换位甲</button><button id="b" style="width:90px">换位乙</button></div>';
+  // 鼠标一移进来两个按钮就对调，按下时正好落在另一个上。
+  this.onpointerenter = () => root.firstChild.style.flexDirection = 'row-reverse';
+  for (const id of ['a','b']) root.getElementById(id).onclick = () => hit('swap-' + id);
+}}
+customElements.define('x-swap', Swap);
+setInterval(() => at('spin').append(at('spin').options[0]), 7);
+at('list').onclick = () => hit('list'); at('leave').onclick = () => location.href = '/trap';
+at('marked').textContent = localStorage.mark ? '标记：' + localStorage.mark : '没有标记';
+at('mark').onclick = () => { localStorage.mark = '有'; at('marked').textContent = '标记：有'; };
+</script></html>

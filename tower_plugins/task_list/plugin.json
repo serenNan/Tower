@@ -1,0 +1,26 @@
+{
+  "id": "task_list",
+  "name": "任务列表",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "list-checks",
+  "category": "tasks",
+  "description": "会话旁边的任务清单，做到哪件一眼看到",
+  "permissions": [
+    "读写 .local/goals/ 下的会话任务清单文件",
+    "向会话页注入任务卡与窄屏任务弹层，向 MCP 注册 task_* 工具"
+  ],
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons",
+    "chat.tail": "hooks:chat_tail",
+    "task.render": "hooks:render",
+    "task.read": "hooks:read",
+    "task.waits_on_user": "hooks:waits_on_user",
+    "task.goals_dir": "hooks:goals_dir",
+    "task.mcp_instructions": "hooks:mcp_instructions",
+    "task.mcp_register": "hooks:mcp_register",
+    "task.mcp_key": "hooks:mcp_key"
+  }
+}

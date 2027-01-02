@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 每六小时叫醒负责语音助手的会话查对话记录、给优化建议；叫谁填 .local/tower.env 的 TOWER_VOICE_REVIEW_SESSION。停用：launchctl bootout gui/<uid>/com.tower.voice-review -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tower.voice-review</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>-m</string>
+        <string>tower_plugins.voice.talk.voice_review</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
+    </array>
+    <key>ProcessType</key><string>Background</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key><string>__HOME__</string>
+        <key>HERDR_ENV</key><string>1</string>
+        <key>HERDR_SOCKET_PATH</key><string>__HOME__/.config/herdr/herdr.sock</string>
+        <key>PYTHONDONTWRITEBYTECODE</key><string>1</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/dev/null</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/.local/voice-review.err</string>
+</dict>
+</plist>

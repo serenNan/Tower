@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Tower 入口。`./tower setup …` 转给安装器（见 docs/todo-panel.md）；
+# `./tower test …` 跑全量测试（见 docs/development.md「测试」）；
+# 看板由 launchd 常驻在 http://localhost:8792，不在这里起。
+set -e
+cd "$(dirname "$0")"
+if [ "$1" = "setup" ]; then
+  shift
+  exec python3 bin/setup.py "$@"
+fi
+if [ "$1" = "test" ]; then
+  shift
+  exec python3 tests/run_all.py "$@"
+fi
+echo "用法: ./tower setup [选项…]   安装会话待办面板（./tower setup --help 看选项）"
+echo "      ./tower test [模块名子串…]   跑全量测试（--with-heavy 连真 Chrome 一起）"
+echo "看板: http://localhost:8792（launchd 常驻，见 README）"

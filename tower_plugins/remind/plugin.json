@@ -1,0 +1,35 @@
+{
+  "id": "remind",
+  "name": "提醒",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "alarm-clock",
+  "category": "notify",
+  "description": "到点提醒你，会话和待办都能设",
+  "permissions": [
+    "后台每秒检测待办与定时提醒是否到点，到点时发出 remind_due 事件",
+    "读写 .local/待办事项.md 与 .local/待办事项.reminders.json",
+    "提供 GET/POST /reminders 接口"
+  ],
+  "routes": {
+    "GET /reminders": "web:reminders_get",
+    "POST /reminders": {"call": "web:reminders_post", "max": 4096}
+  },
+  "start": "api:start",
+  "stop": "api:stop",
+  "provides": {
+    "page.inject": "hooks:page_inject",
+    "chat.buttons": "hooks:chat_buttons",
+    "remind.stamp": "hooks:stamp",
+    "remind.snapshot": "hooks:snapshot",
+    "remind.publish": "hooks:publish",
+    "remind.details": "hooks:details",
+    "remind.todo_change": "hooks:todo_change",
+    "remind.edit_todo": "hooks:edit_todo",
+    "remind.move_pane": "hooks:move_pane",
+    "remind.parse_time": "hooks:parse_time",
+    "remind.refresh": "hooks:refresh",
+    "remind.create": "hooks:create",
+    "remind.apply": "hooks:apply"
+  }
+}

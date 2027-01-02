@@ -1,0 +1,20 @@
+{
+  "id": "tool_summary",
+  "name": "步骤摘要",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "wrench",
+  "category": "chat",
+  "description": "用本机免费小模型把折叠的「执行过程 · N 组操作」自动换成一句大白话摘要并按指纹永久缓存",
+  "permissions": [
+    "美化对话流中折叠的工具步骤标题，改为一行人话摘要（失败时照常醒目标红）",
+    "异步调用本机免费小模型概括已完成的工具步骤，并将摘要持久化缓存到 .local/"
+  ],
+  "routes": {
+    "POST /tool-summary/batch": {"call": "web:post_batch", "raw": true, "preview": "TOWER_TOOL_SUMMARY_LOG"}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js"
+  }
+}

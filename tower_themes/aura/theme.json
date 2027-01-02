@@ -1,0 +1,22 @@
+{
+  "name": "Aura",
+  "author": "Dalton Menezes / Tower",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "description": "Aura 紫黑高对比配色",
+  "order": 50,
+  "preview": {
+    "light": [
+      "#ffffff",
+      "#0d0d0d",
+      "#7c4dff"
+    ],
+    "dark": [
+      "#15141b",
+      "#edecee",
+      "#a277ff"
+    ]
+  }
+}

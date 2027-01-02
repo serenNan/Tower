@@ -1,0 +1,40 @@
+/* 暖纸 Paper — 示例主题：只覆盖 Tower 公共变量，核心升级不坏 */
+html[data-theme="light"], html[data-theme="light"] body {
+  --bg: #faf6ee !important;
+  --card: #fffdf8 !important;
+  --sunk: #f2ebe0 !important;
+  --side: #f5efe4 !important;
+  --sel: #eae0d0 !important;
+  --me: #efe5d5 !important;
+  --peer: #faf6ee !important;
+  --code: #f3ece0 !important;
+  --codeh: #e8decb !important;
+  --fg: #2c251d !important;
+  --mute: #6b5d4d !important;
+  --faint: #8c7d6b !important;
+  --line: #dfd5c5 !important;
+  --acc: #9a5b25 !important;
+  --acc-fg: #ffffff !important;
+  --acc-soft: #f5e6d6 !important;
+  --btn: var(--acc) !important;
+}
+
+html[data-theme="dark"], html[data-theme="dark"] body {
+  --bg: #1d1914 !important;
+  --card: #27221c !important;
+  --sunk: #2e2821 !important;
+  --side: #181410 !important;
+  --sel: #352e26 !important;
+  --me: #332a20 !important;
+  --peer: #1d1914 !important;
+  --code: #16130f !important;
+  --codeh: #2b251e !important;
+  --fg: #ece3d5 !important;
+  --mute: #b8aa96 !important;
+  --faint: #8f8270 !important;
+  --line: #3d352c !important;
+  --acc: #e09c5a !important;
+  --acc-fg: #1d1914 !important;
+  --acc-soft: #3c2c1c !important;
+  --btn: var(--acc) !important;
+}

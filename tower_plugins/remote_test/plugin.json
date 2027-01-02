@@ -1,0 +1,19 @@
+{
+  "id": "remote_test",
+  "name": "Windows 分担",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "monitor-up",
+  "category": "link",
+  "description": "把吃资源的测试分给 Windows 电脑跑",
+  "permissions": [
+    "通过 SSH 查询 Windows 分担开关、内存占用与进程清单",
+    "向 Windows 分担程序或 WSL 派发测试、切换分担开关与关闭指定软件"
+  ],
+  "provides": {
+    "offload.run": "api:offload",
+    "offload.view": "api:offload_view",
+    "offload.action": "api:offload_action",
+    "offload.enabled": "api:enabled"
+  }
+}

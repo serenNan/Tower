@@ -1,0 +1,23 @@
+{
+  "id": "phrases",
+  "name": "常用词",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "message-square-quote",
+  "category": "chat",
+  "guest": false,
+  "description": "在输入框打斜杠（开头打顿号也行），你存的常用整段话排在指令前面，选中填进输入框，改好再发",
+  "permissions": [
+    "读写本机的常用词清单（.local/phrases.json），电脑和手机共用一份",
+    "只把选中的话填进输入框，不会替你发送"
+  ],
+  "routes": {
+    "GET /phrases/list": "web:listing",
+    "POST /phrases/save": {"call": "web:save", "max": 32768, "preview": "TOWER_PHRASES_FILE"},
+    "POST /phrases/delete": {"call": "web:delete", "max": 256, "preview": "TOWER_PHRASES_FILE"}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js"
+  }
+}

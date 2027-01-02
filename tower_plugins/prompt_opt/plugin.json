@@ -1,0 +1,26 @@
+{
+  "id": "prompt_opt",
+  "name": "指令润色",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "sparkles",
+  "category": "chat",
+  "guest": false,
+  "description": "输入框一键将口语化草稿润色为清晰可执行的指令，自动结合通用规则、项目专属文档与当前会话背景，支持一键撤销",
+  "permissions": [
+    "在可发送会话的输入框旁提供一键润色与一键撤销按钮",
+    "只读摘取当前会话的项目名、最近几轮对话、会话名单与本地润色文档，调用小模型改写草稿，不修改文件；只有你已经点了发送，才在润色完后代发到原会话，中途离开页面也会发完",
+    "记下按发送后走到哪一步和字数，不记文字，写在 .local/prompt-opt.log"
+  ],
+  "routes": {
+    "POST /prompt-opt/run": {"call": "web:post_run", "raw": true, "preview": "TOWER_PROMPT_OPT_LOG"},
+    "POST /prompt-opt/trace": {"call": "web:post_trace", "raw": true, "preview": "TOWER_PROMPT_OPT_LOG"},
+    "POST /prompt-opt/handoff": {"call": "web:post_handoff", "raw": true, "preview": "TOWER_PROMPT_OPT_HANDOFF"},
+    "POST /prompt-opt/handoff-state": {"call": "web:post_handoff_state", "raw": true, "preview": "TOWER_PROMPT_OPT_HANDOFF"}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "prompt.optimize": "hooks:optimize"
+  }
+}

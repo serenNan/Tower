@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Tower 访客助手</title>
+  <script type="module" src="main.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="head-row">
+      <h1>Tower 访客助手</h1>
+      <span id="portBadge" class="badge" hidden>便携版 · 关窗即清</span>
+    </div>
+    <p id="who" class="muted"></p>
+  </header>
+  <div id="upd" class="note" hidden>
+    <span id="updText"></span>
+    <button id="updBtn" type="button" class="primary">更新并重启</button>
+  </div>
+  <p id="error" class="error" hidden></p>
+  <p id="stopped" class="note" hidden>已紧急停止：正在跑的命令和操控都已结束，待确认的都按拒绝处理。</p>
+
+  <section id="idle" hidden>
+    <p>还没连接。请回到对方发给你的 Tower 分享页，点<b>「用访客助手连接」</b>，然后直接粘贴配对码（或等待自动弹出）。</p>
+    <div class="pair-box">
+      <input id="pairInput" type="text" placeholder="粘贴分享页配对码或连接链接" autocomplete="off" />
+      <button id="pairBtn" type="button" class="primary">配对连接</button>
+    </div>
+    <p class="muted">这个小软件只会连接构建时写好的 Tower 地址，别的网站唤起它会被拒绝。</p>
+  </section>
+
+  <section id="claiming" hidden><p>正在与分享页配对……</p></section>
+
+  <section id="confirm" hidden>
+    <h2>允许 <span id="ctitle"></span> 访问这台电脑？</h2>
+    <p class="muted">来自 <span id="chost"></span>。对方的 AI 只能做你下面勾选的事，随时可以断开。</p>
+    <fieldset>
+      <legend>文件范围</legend>
+      <label><input type="radio" name="range" value="folders" checked /> 指定文件夹（建议）</label>
+      <div id="folders"></div>
+      <button id="addFolder" type="button">＋ 添加文件夹</button>
+      <label><input type="radio" name="range" value="full" /> 整台电脑（系统目录和密钥文件仍然禁止）</label>
+    </fieldset>
+    <fieldset>
+      <legend>允许做什么</legend>
+      <label><input type="checkbox" name="cap" value="files" checked /> 查看文件（列目录、读、搜索，不再逐条询问）</label>
+      <label><input type="checkbox" name="cap" value="write" /> 写文件（每次先给你看改动）</label>
+      <label><input type="checkbox" name="cap" value="run" /> 运行命令（每次先给你看完整命令）</label>
+      <label><input type="checkbox" name="cap" value="open" /> 打开文件、网址、软件（每次询问）</label>
+      <label><input type="checkbox" name="cap" value="control" /> 操控软件（只限你稍后勾选的软件）</label>
+      <label><input type="checkbox" name="cap" value="web" /> 操控浏览器（单独打开一个不带你登录信息的浏览器）</label>
+    </fieldset>
+    <div class="row">
+      <button id="connect" class="primary" type="button">连接</button>
+      <button id="cancel" type="button">不连了</button>
+    </div>
+  </section>
+
+  <section id="connected" hidden>
+    <div class="status">
+      <span class="dot"></span> 已连接 <b id="stitle"></b>
+      <div class="muted" id="sscope"></div>
+      <div class="muted" id="scaps"></div>
+    </div>
+    <div id="pending"></div>
+    <div class="row">
+      <button id="stop" class="danger" type="button">紧急停止</button>
+      <button id="disconnect" type="button">断开</button>
+    </div>
+    <p class="muted">紧急停止快捷键：<kbd id="stopKey"></kbd>（小软件在后台也有效）</p>
+    <label class="toggle"><input type="checkbox" id="auto" /> 本次连接自动放行：范围内写文件、打开网址和文档、只读命令（其余仍会询问）</label>
+
+    <div id="controlBox" hidden>
+      <h3>操控软件</h3>
+      <p id="perm" class="note" hidden></p>
+      <p class="muted" id="ctrlNow"></p>
+      <button id="loadApps" type="button">选择允许操控的软件</button>
+      <div id="apps"></div>
+      <button id="startCtrl" class="primary" type="button" hidden>开启操控</button>
+      <p class="muted">只能操作勾选的软件窗口；付款、发送、删除、提交这类按钮会再问你一次。</p>
+    </div>
+
+    <h3>操作记录</h3>
+    <ol id="log" class="log"></ol>
+  </section>
+</body>
+</html>

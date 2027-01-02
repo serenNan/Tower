@@ -1,0 +1,7 @@
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  配料 ✔   大小 ✔   Submit
+  配料:  芝士, 火腿
+  大小:  大
+  ❯ 1. Submit answers
+    2. Cancel
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel

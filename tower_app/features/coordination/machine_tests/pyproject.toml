@@ -1,0 +1,12 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tower-machine-tests"
+version = "1.3.0"
+requires-python = ">=3.9"
+dependencies = ["pytest>=7"]
+
+[project.entry-points.pytest11]
+"tower_machine_tests.plugin" = "tower_machine_tests.plugin"

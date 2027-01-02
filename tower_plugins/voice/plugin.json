@@ -1,0 +1,40 @@
+{
+  "id": "voice",
+  "name": "语音",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "mic",
+  "category": "voice",
+  "description": "对着小球说话，就能看进度、派活、回消息、操作电脑；手机锁屏和电话里也能用。关掉后前台会话一起关",
+  "permissions": [
+    "用麦克风听你说话，识别和念字按设置在本机、你自己的 Windows 或在线服务完成",
+    "开一个语音前台会话，把你的话发进别的会话（要紧的先问你）",
+    "你开口要求时点按、输入、截屏、录屏这台电脑上的软件",
+    "对话记录和设置写在 .local/"
+  ],
+  "nav": {
+    "path": "/voice",
+    "after": "/s",
+    "group": "干活",
+    "embed": false,
+    "words": "说话 听写 麦克风",
+    "warm": true
+  },
+  "routes": {
+    "GET /voice": {"call": "web:get", "raw": true},
+    "GET /voice/*": {"call": "web:get", "raw": true},
+    "POST /voice/*": {"call": "web:post", "raw": true}
+  },
+  "start": "hooks:start",
+  "stop": "hooks:stop",
+  "provides": {
+    "page.css": "hooks:page_css",
+    "page.js": "hooks:page_js",
+    "page.head_end": "hooks:page_head_end",
+    "settings.panel": "hooks:settings_panel",
+    "chat.css": "hooks:chat_css",
+    "chat.said": "hooks:said",
+    "events.session_viewed": "hooks:viewed",
+    "session.private": "hooks:private"
+  }
+}

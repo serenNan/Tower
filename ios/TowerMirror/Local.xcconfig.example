@@ -1,0 +1,23 @@
+// 复制为 Local.xcconfig 后改成自己的值（Local.xcconfig 不进仓库）。**合并这一版之前必须就位**：
+// com.tower.ios-reinstall 会自动重装 App，缺了它装出来的 App 没有默认地址，且 Tailscale IP 会被 ATS 拦。
+// 注意：xcconfig 里 // 是注释，所以只写 host:port，不写 http://。
+
+// 默认服务器地址（空格或逗号分隔）：
+//   mac.local:8792                      Bonjour 名（Mac 的 LocalHostName + .local），家里 Wi-Fi，IP 变了不用改
+//   100.64.0.1:8792                     Tailscale IP
+//   my-mac.tailnet-name.ts.net:8792     Tailscale MagicDNS 名
+TOWER_DEFAULT_SERVERS = mac.local:8792 100.64.0.1:8792 my-mac.tailnet-name.ts.net:8792
+
+// 要放行明文 HTTP 的具体主机名/IP（空格或逗号分隔，**不带端口**，只写上面真会用到的）。
+// NSAllowsLocalNetworking 不覆盖 100.64/10（Tailscale），不写就会被 ATS 拦（-1022）。
+TOWER_ATS_HOSTS = 100.64.0.1 my-mac.tailnet-name.ts.net
+
+// 旧版默认地址列表（可选）：App 里已存的地址恰好等于它时换成 TOWER_DEFAULT_SERVERS；不写则不迁移，已存地址原样保留。
+TOWER_LEGACY_DEFAULT_SERVERS = 192.0.2.84:8792 100.64.0.1:8792
+
+// 自定义公网隧道域名（可选，空格或逗号分隔，不含 scheme/端口，如 Cloudflare 命名隧道 tower.example.com）：
+// App 对这些域名自动补 https://、走公网 20s 超时并注入 Bearer 令牌与 tower_t cookie。
+TOWER_PUBLIC_HOSTS = tower.example.com
+
+// Apple 开发者 Team ID（真机签名用，填你自己的 10 位团队号）
+TOWER_DEVELOPMENT_TEAM = ABCDE12345

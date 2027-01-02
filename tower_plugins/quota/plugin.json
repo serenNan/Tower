@@ -1,0 +1,47 @@
+{
+  "id": "quota",
+  "name": "额度",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "gauge",
+  "category": "chat",
+  "guest": false,
+  "description": "各家 AI 账号还剩多少额度，预计什么时候用完",
+  "permissions": [
+    "后台定期采集 Claude、Codex、WorkBuddy、Antigravity 与号池的额度及消耗数据",
+    "读写 .local/ 下的额度与消耗缓存，读取本机 Magpie 账号清单",
+    "额度快用完时在会话里提示，你点「换到」后才交给交接插件换工具",
+    "读写派活分工配置（dispatch_roles）并提供 /quota 相关路由"
+  ],
+  "nav": {
+    "path": "/quota",
+    "after": "/todo",
+    "group": "看一眼",
+    "words": "花费 用量 掉登录 续登 账号 token",
+    "warm": true,
+    "usual": ["wide", "phone"],
+    "rank": 40
+  },
+  "routes": {
+    "GET /quota": "web:page",
+    "GET /quota/m": "web:feed",
+    "POST /quota/roles": {"call": "web:roles", "max": 256},
+    "POST /quota/refresh": {"call": "web:refresh", "max": 256},
+    "POST /quota/tip": {"call": "web:tip_post", "raw": true, "preview": "TOWER_QUOTA_TIP_FILE"}
+  },
+  "start": "hooks:start",
+  "stop": "hooks:stop",
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.feed": "hooks:chat_feed",
+    "chat.notice": "hooks:chat_notice",
+    "quota.claude": "hooks:claude_quota",
+    "quota.agy_for_model": "hooks:agy_for_model",
+    "quota.workbuddy": "hooks:workbuddy_quota",
+    "quota.line_cost_annotate": "hooks:line_cost_annotate",
+    "quota.line_cost_of": "hooks:line_cost_of",
+    "quota.line_cost_pieces": "hooks:line_cost_pieces",
+    "quota.note_live": "hooks:note_live"
+  }
+}

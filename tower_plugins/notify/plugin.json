@@ -1,0 +1,39 @@
+{
+  "id": "notify",
+  "name": "通知",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "bell",
+  "category": "notify",
+  "description": "会话有结果时，推送到手机（Bark）和电脑",
+  "permissions": [
+    "后台轮询会话状态，按开关推送手机 Bark 与电脑桌面通知",
+    "读写 .local/bark-switch.json、bark-panes.json、desktop-panes.json、notify-inbox.json、bark-notified.json",
+    "提供 /bark-panes、/desktop-panes、/bark-switch、/notify-inbox 接口"
+  ],
+  "routes": {
+    "GET /bark-panes": "web:bark_get",
+    "POST /bark-panes": {"call": "web:bark_post", "max": 256},
+    "GET /desktop-panes": "web:desktop_get",
+    "POST /desktop-panes": {"call": "web:desktop_post", "max": 256},
+    "GET /bark-switch": "web:switch_get",
+    "POST /bark-switch": {"call": "web:switch_post", "max": 256},
+    "GET /notify-inbox": "web:inbox_get",
+    "POST /notify-inbox": {"call": "web:inbox_post", "max": 256}
+  },
+  "start": "api:start",
+  "stop": "api:stop",
+  "provides": {
+    "page.inject": "hooks:page_inject",
+    "page.css": "hooks:page_css",
+    "chat.buttons": "hooks:chat_buttons",
+    "settings.panel": "hooks:settings_panel",
+    "notify.list_state": "hooks:list_state",
+    "notify.move_pane": "hooks:move_pane",
+    "notify.allowed": "hooks:allowed",
+    "notify.push_start": "hooks:push_start",
+    "events.remind_due": "hooks:on_remind_due",
+    "events.notify": "hooks:on_notify",
+    "events.session_error": "hooks:on_session_error"
+  }
+}

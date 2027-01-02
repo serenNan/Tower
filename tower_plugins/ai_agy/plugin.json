@@ -1,0 +1,15 @@
+{
+  "id": "ai_agy",
+  "name": "Agy",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "sparkles",
+  "category": "chat",
+  "description": "接入 Antigravity：看对话、切模型、新建会话",
+  "permissions": [
+    "只读本机 Antigravity 的会话记录",
+    "你在网页上新建会话、切模型时，替你操作它的终端窗格；切模型后把它的全局默认模型改回原样",
+    "记下哪个终端窗格对应哪条会话"
+  ],
+  "ai": {"key": "agy", "module": "tool"}
+}

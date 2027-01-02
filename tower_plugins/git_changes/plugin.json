@@ -1,0 +1,27 @@
+{
+  "id": "git_changes",
+  "name": "代码改动",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "git-compare",
+  "category": "docs",
+  "description": "看这个会话改了哪些代码，翻提交历史和分支",
+  "permissions": [
+    "只读执行 git status/diff/log/worktree 读取会话关联仓库的代码改动与提交历史",
+    "读写 .local/turn-capture/ 记录独立工作树每轮工作区变化快照",
+    "提供会话页 /s/<会话>/gitchanges、/gitlog、/gitwt 路由与右栏改动区"
+  ],
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "git.badge_html": "hooks:badge_html",
+    "git.session_badge": "hooks:session_badge",
+    "git.info": "hooks:info",
+    "git.session_info": "hooks:session_info",
+    "git.warm": "hooks:warm",
+    "git.get_route": "hooks:get_route",
+    "git.post_route": "hooks:post_route",
+    "git.session_worktree": "hooks:session_worktree",
+    "git.turn_workspace_changes": "hooks:turn_workspace_changes"
+  }
+}

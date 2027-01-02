@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundleDisplayName</key>
+	<string>Tower</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.serennan.towermirror</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>towermirror</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>开启语音小球音乐律动时，仅实时分析播放声音的音量节奏驱动球体起伏，不录制或上传任何音频。</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Tower 内置浏览器可能查询已配对的蓝牙设备，以判断设备是否可用。普通网页浏览和 AI 操作无需允许。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>语音页开着且没静音时收音，说话内容由 Tower 主机离线转写。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>将你的语音转成文字，发送给当前语音助手。</string>
+	<key>TowerDefaultServers</key>
+	<string>$(TOWER_DEFAULT_SERVERS)</string>
+	<key>TowerLegacyDefaultServers</key>
+	<string>$(TOWER_LEGACY_DEFAULT_SERVERS)</string>
+	<key>TowerPublicHosts</key>
+	<string>$(TOWER_PUBLIC_HOSTS)</string>
+	<key>TowerReminderNotifyVersion</key>
+	<integer>1</integer>
+	<key>TowerSessionNotifyVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

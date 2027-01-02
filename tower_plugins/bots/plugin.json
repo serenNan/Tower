@@ -1,0 +1,41 @@
+{
+  "id": "bots",
+  "name": "机器人",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "bot",
+  "category": "tasks",
+  "guest": false,
+  "description": "会话列表顶上的常驻角色：按自建分组排头像，来信在右侧展开，启动、换工具、休眠都在原地",
+  "permissions": [
+    "读写本机机器人档案配置（.local/bots.json）、你上传的头像（.local/bot-avatars/）与运行日志（.local/bots.log）",
+    "读写机器人的规矩和笔记（.local/bot-memo/）；改过以后，你下次跟它说话时当幕后说明带给它，不另发消息",
+    "读取当前常驻会话状态，并通过会话接口发送消息、唤醒或休眠",
+    "你点启动、换工具或改名时，调用 herdr 新开会话、给窗口改名"
+  ],
+  "routes": {
+    "GET /bots": "web:page",
+    "GET /bots/m": "web:feed",
+    "GET /bots/avatars": "web:gallery",
+    "GET /bots/avatar": "web:avatar",
+    "GET /bots/planet": "web:planet",
+    "GET /bots/mentions": "web:mentions",
+    "GET /bots/launch": "web:launch_options",
+    "POST /bots/launch": "web:start",
+    "POST /bots/save": "web:save",
+    "POST /bots/delete": "web:delete",
+    "GET /bots/origin": "web:origin",
+    "POST /bots/arrange": "web:arrange",
+    "GET /bots/memo": "web:memo_list",
+    "POST /bots/memo": {"call": "web:memo_change", "preview": "TOWER_BOTS_FILE"}
+  },
+  "provides": {
+    "chat.list_top": "sidebar:side",
+    "chat.new_items": "side_ui:new_items",
+    "chat.menu_items": "side_ui:menu_item",
+    "bots.hub_overrides": "store:hub_overrides",
+    "chat.notice": "memo_ui:chat_notice",
+    "chat.css": "sidebar:chat_css",
+    "chat.js": "sidebar:chat_js"
+  }
+}

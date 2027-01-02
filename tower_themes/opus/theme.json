@@ -1,0 +1,24 @@
+{
+  "name": "观星台",
+  "author": "Tower",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "description": "夜空与晨空背景，半透明分层界面",
+  "background": true,
+  "base": "aura",
+  "order": 10,
+  "preview": {
+    "light": [
+      "#eef0f8",
+      "#19252b",
+      "#7c4dff"
+    ],
+    "dark": [
+      "#0b0a1a",
+      "#ececec",
+      "#a277ff"
+    ]
+  }
+}

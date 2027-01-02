@@ -1,0 +1,23 @@
+{
+  "id": "chat_search",
+  "name": "会话内搜索",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "search",
+  "category": "chat",
+  "guest": false,
+  "description": "按 ⌘F 搜索当前会话全部历史，并接入 ⌘P 命令面板支持跨活跃与停放会话检索聊天内容，零模型消耗、自动高亮定位",
+  "permissions": [
+    "在会话页顶栏提供放大镜按钮，并在会话区上方浮出轻量搜索条",
+    "只读扫描当前会话与停放会话记录（沿用脱敏遮码），返回命中摘要与消息 ID 供前端定位高亮"
+  ],
+  "routes": {
+    "POST /chat-search/query": {"call": "web:post_query", "raw": true, "preview": "TOWER_CHAT_SEARCH_LOG"},
+    "GET /chat-search/all": {"call": "web:get_query_all", "raw": true, "preview": "TOWER_CHAT_SEARCH_LOG"}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons"
+  }
+}

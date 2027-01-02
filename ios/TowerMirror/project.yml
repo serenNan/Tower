@@ -1,0 +1,325 @@
+name: TowerMirror
+options:
+  bundleIdPrefix: com.serennan
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  TowerMirror:
+    type: application
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources: [Sources/Shared, Sources/iOS, Sources/ShareInbox, Resources]
+    dependencies:
+      - target: TowerShare
+        embed: true
+      - target: TowerWidget
+        embed: true
+      - target: TowerBroadcast
+        embed: true
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    postBuildScripts:
+      - name: Inject ATS exception hosts
+        path: Scripts/inject-ats-hosts.sh
+        basedOnDependencyAnalysis: false
+        # 声明依赖产物 Info.plist：否则增量构建里本脚本可能先于 ProcessInfoPlistFile 运行，写入的 ATS 例外被覆盖
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+    entitlements:
+      path: TowerMirror.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.serennan.towermirror]
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror
+        PRODUCT_NAME: TowerMirror
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Info.plist
+        # 手机上听写用的静态库，不进仓库；从哪来、怎么放见 README「手机上的听写模型」
+        TOWER_VOICE_LIBS: $(HOME)/Library/Application Support/Tower/voice-asr/ios-lib
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/iOS/Voice/Ear/Sherpa-Bridging.h
+        HEADER_SEARCH_PATHS: ["$(inherited)", "\"$(TOWER_VOICE_LIBS)/sherpa-onnx.xcframework/Headers\""]
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": ["$(inherited)", "\"$(TOWER_VOICE_LIBS)/sherpa-onnx.xcframework/ios-arm64\""]
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": ["$(inherited)", "\"$(TOWER_VOICE_LIBS)/sherpa-onnx.xcframework/ios-arm64_x86_64-simulator\""]
+        "FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]": ["$(inherited)", "\"$(TOWER_VOICE_LIBS)/onnxruntime.xcframework/ios-arm64\""]
+        "FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]": ["$(inherited)", "\"$(TOWER_VOICE_LIBS)/onnxruntime.xcframework/ios-arm64_x86_64-simulator\""]
+        OTHER_LDFLAGS: ["$(inherited)", "-lsherpa-onnx", "-lc++", "-framework", "onnxruntime", "-framework", "CoreML", "-framework", "Accelerate"]
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Info.plist
+      properties:
+        NSMicrophoneUsageDescription: 语音开着且没静音时收音，在手机上转成文字；手机转不了时由 Tower 主机离线转写。
+        NSSpeechRecognitionUsageDescription: 在手机上把你的语音转成文字，发送给语音助手。
+        NSSupportsLiveActivities: true
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans, en]
+        CFBundleDisplayName: Tower
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Tower 附件
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image, public.text, com.adobe.pdf, public.archive, public.zip-archive, org.openxmlformats.wordprocessingml.document, org.openxmlformats.spreadsheetml.sheet, org.openxmlformats.presentationml.presentation, com.microsoft.word.doc, com.microsoft.excel.xls, com.microsoft.powerpoint.ppt]
+        LSSupportsOpeningDocumentsInPlace: false
+        TowerDefaultServers: $(TOWER_DEFAULT_SERVERS)
+        TowerLegacyDefaultServers: $(TOWER_LEGACY_DEFAULT_SERVERS)
+        TowerPublicHosts: $(TOWER_PUBLIC_HOSTS)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.serennan.towermirror
+            CFBundleURLSchemes: [towermirror]
+        NSCameraUsageDescription: 网页里的「+」附件要拍照发给会话时，需要用相机。
+        NSPhotoLibraryUsageDescription: 网页里的「+」附件要选照片发给会话时，需要读取相册。
+        NSFaceIDUsageDescription: 用 Face ID 解锁 Tower，防止别人打开你的会话。
+        NSLocalNetworkUsageDescription: Tower 需要访问局域网里的 Mac，显示会话和看板。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoadsInWebContent: true
+        UIBackgroundModes: [audio, screen-capture]
+  TowerWidget:
+    type: app-extension
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources: [Sources/Widget, Sources/Shared/Widget, Sources/Shared/PublicTunnel.swift]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    postBuildScripts:
+      - name: Inject ATS exception hosts
+        path: Scripts/inject-ats-hosts.sh
+        basedOnDependencyAnalysis: false
+        inputFiles: [$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)]
+    entitlements:
+      path: TowerWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.serennan.towermirror]
+    settings:
+      base:
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror.widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SKIP_INSTALL: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Widget-Info.plist
+    info:
+      path: Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Tower
+        TowerPublicHosts: $(TOWER_PUBLIC_HOSTS)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  TowerShare:
+    type: app-extension
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources: [Sources/ShareExtension, Sources/ShareInbox]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    entitlements:
+      path: TowerShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.serennan.towermirror]
+    settings:
+      base:
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror.share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        INFOPLIST_FILE: Share-Info.plist
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Share-Info.plist
+      properties:
+        CFBundleDisplayName: 存到 Tower
+        NSFaceIDUsageDescription: 解锁后选择要加入草稿的 Tower 会话
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+  TowerBroadcast:
+    type: app-extension
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources: [Sources/Broadcast, Sources/Shared/Broadcast]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    postBuildScripts:
+      - name: Inject ATS exception hosts
+        path: Scripts/inject-ats-hosts.sh
+        basedOnDependencyAnalysis: false
+        inputFiles: [$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)]
+    entitlements:
+      path: TowerBroadcast.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.serennan.towermirror]
+    settings:
+      base:
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror.broadcast
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SKIP_INSTALL: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Broadcast-Info.plist
+    info:
+      path: Broadcast-Info.plist
+      properties:
+        CFBundleDisplayName: Tower 实时看屏
+        TowerPublicHosts: $(TOWER_PUBLIC_HOSTS)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+  TowerMac:
+    type: application
+    platform: macOS
+    productName: Tower
+    deploymentTarget: "14.0"
+    sources: [Sources/Shared, Sources/Mac, Resources]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    postBuildScripts:
+      - name: Inject ATS exception hosts
+        path: Scripts/inject-ats-hosts.sh
+        basedOnDependencyAnalysis: false
+        # 声明依赖产物 Info.plist：否则增量构建里本脚本可能先于 ProcessInfoPlistFile 运行，写入的 ATS 例外被覆盖
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+    entitlements:
+      path: TowerMac.entitlements
+      properties:
+        # CEF 多进程靠 Mach 服务交换句柄，App Sandbox 下该机制被内核拒绝；
+        com.apple.security.device.audio-input: true
+        com.apple.security.network.client: true
+        com.apple.security.cs.allow-jit: true
+    settings:
+      configs:
+        Release:
+          # 分发版本开硬化运行时（公证要求），allow-jit 才真正生效；Debug 关掉以便注入预览 dylib。
+          ENABLE_HARDENED_RUNTIME: YES
+      base:
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror
+        PRODUCT_NAME: Tower
+        PRODUCT_MODULE_NAME: TowerMac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Mac-Info.plist
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Mac-Info.plist
+      properties:
+        NSMicrophoneUsageDescription: 语音页开着且没静音时收音，说话内容由 Tower 主机离线转写。
+        NSAudioCaptureUsageDescription: 开启语音小球音乐律动时，仅实时分析播放声音的音量节奏驱动球体起伏，不录制或上传任何音频。
+        NSSpeechRecognitionUsageDescription: 将你的语音转成文字，发送给当前语音助手。
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans, en]
+        CFBundleDisplayName: Tower
+        NSBluetoothAlwaysUsageDescription: Tower 内置浏览器可能查询已配对的蓝牙设备，以判断设备是否可用。普通网页浏览和 AI 操作无需允许。
+        TowerDefaultServers: $(TOWER_DEFAULT_SERVERS)
+        TowerLegacyDefaultServers: $(TOWER_LEGACY_DEFAULT_SERVERS)
+        TowerPublicHosts: $(TOWER_PUBLIC_HOSTS)
+        TowerReminderNotifyVersion: 1
+        TowerSessionNotifyVersion: 1
+        CFBundleURLTypes:
+          - CFBundleURLName: com.serennan.towermirror
+            CFBundleURLSchemes: [towermirror]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoadsInWebContent: true
+  TowerMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources: [Tests]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    dependencies:
+      - target: TowerMac
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror.mac.tests
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tower.app/Contents/MacOS/Tower"
+  TowerMirrorTests:
+    type: bundle.unit-test
+    platform: iOS
+    supportedDestinations: [iOS]
+    sources: [Tests]
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    dependencies:
+      - target: TowerMirror
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.serennan.towermirror.tests
+        # 引用 App 模块时要跟着读它的桥接头
+        HEADER_SEARCH_PATHS: ["$(inherited)", "\"$(HOME)/Library/Application Support/Tower/voice-asr/ios-lib/sherpa-onnx.xcframework/Headers\""]
+        DEVELOPMENT_TEAM: $(TOWER_DEVELOPMENT_TEAM)
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+schemes:
+  TowerMac:
+    build:
+      targets:
+        TowerMac: all
+        TowerMacTests: [test]
+    test:
+      targets: [TowerMacTests]
+  TowerMirror:
+    build:
+      targets:
+        TowerMirror: all
+        TowerMirrorTests: [test]
+    test:
+      targets: [TowerMirrorTests]

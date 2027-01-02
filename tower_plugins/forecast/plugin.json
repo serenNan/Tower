@@ -1,0 +1,22 @@
+{
+  "id": "forecast",
+  "name": "进度预测",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "hourglass",
+  "category": "tasks",
+  "description": "估算每个会话还要多久，显示成进度圆环",
+  "permissions": [
+    "后台只读采样会话末尾记录并调用核心小模型设置估算进度与剩余时间",
+    "提供 /observer/m 接口并在会话页与看板注入进度圆环脚本"
+  ],
+  "routes": {
+    "GET /observer/m": {"call": "web:observer_m", "raw": true}
+  },
+  "stop": "hooks:stop",
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "forecast.html": "hooks:html",
+    "forecast.form_attrs": "hooks:form_attrs"
+  }
+}

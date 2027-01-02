@@ -1,0 +1,47 @@
+
+[Skills]
+  analyze-project, anysearch, cavecrew, caveman, caveman-commit, caveman-compress, caveman-help, caveman-review, caveman-stats, cc-changelog, claude-agent-router, code-reviewer,
+conversation-note, daily-summary, debugger, doc, docx, drawio-skill, find-skills, frontend-design, herdr, html-creator, learn, memory-search, openspec-apply-change, openspec-archive-change,
+openspec-explore, openspec-propose, order-manage, pack-delivery, pdf-creator, playwright-cli, pptx, progress, project-review, skill-creator, tg-send, thesis-doctor, todo, web-access, web-note,
+xlsx
+
+[Extensions]
+  clawd-on-desk, herdr-agent-state.ts, orca-agent-status.ts, orca-prefill.ts, orca-titlebar-spinner.ts, todo-nudge.ts, tower-board.ts
+
+
+ 只回答甲两个字，不要别的
+
+
+ 甲
+
+
+ 只回答乙两个字，不要别的
+
+
+ 乙
+
+
+ 只回答丙两个字，不要别的
+
+
+ 丙
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Session Tree
+  ↑/↓ move · ←/→ page · option+←/→ branch · ctrl+x copy · shift+l label · shift+t label time · filters ctrl+d/t/u/l/a · cycle ctrl+o/shift+ctrl+o
+  Type to search:
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  • [system]
+  • user: 只回答甲两个字，不要别的
+  • assistant: 甲
+› • user: 只回答乙两个字，不要别的
+  • assistant: 乙
+  • user: 只回答丙两个字，不要别的
+  • assistant: 丙
+  (4/7)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/private/tmp/rewind-probe/pi
+↑16k ↓6 R21k CH98.7% 9.6%/128k (auto)                                                                                                                     workbuddy/deepseek-v4.1-flash • medium

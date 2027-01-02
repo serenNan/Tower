@@ -1,0 +1,14 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Tower",
+  "outputfilename": "Tower",
+  "build:dir": "packaging",
+  "frontend:dir": "frontend",
+  "info": {
+    "companyName": "Tower",
+    "productName": "Tower",
+    "productVersion": "0.1.0",
+    "copyright": "MIT",
+    "comments": "Tower 的轻量桌面壳"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "hub_gate",
+  "name": "总管越界记录",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "shield-check",
+  "category": "tasks",
+  "guest": false,
+  "requires": ["bots"],
+  "description": "总管自己动手改代码、提交推送、部署重启、连服务器时记一笔，目前只记录、不拦",
+  "permissions": [
+    "每分钟把在线总管的会话号写到 .local/hub-gate/，供已装的全局守卫识别",
+    "总管每次用工具前看一眼是不是越界，命中只记类别和文件名或命令名，不记整条命令"
+  ],
+  "start": "hooks:start",
+  "stop": "hooks:stop"
+}

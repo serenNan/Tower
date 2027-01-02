@@ -1,0 +1,472 @@
+{
+  "snapshot": "2026-06-01T10:00:00+08:00",
+  "provenance": "纯编造的 27 条 AWAITING 分档回归样本：覆盖单行混合编号、多行列表、80 字截断、用户决策动词、外部对象名与空闲/在跑状态。",
+  "cases": [
+    {
+      "name": "#1 登录页表单提示调整",
+      "pane": "w1A:p01",
+      "task_id": 1,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000001.jsonl:101",
+      "raw": "AWAITING: 1. 用户定是否改登录页 4 条提示和表单误报 2. 下一轮核对必填项 3. 产品看方案文档 4. 客服回话术 17 条",
+      "awaiting_items": [
+        "1. 用户定是否改登录页 4 条提示和表单误报 2. 下一轮核对必填项 3. 产品看方案文档 4. 客服回话术 17 条"
+      ],
+      "awaiting": "1. 用户定是否改登录页 4 条提示和表单误报 2. 下一轮核对必填项 3. 产品看方案文档 4. 客服回话术 17 条",
+      "snapshot_awaiting": "1. 用户定是否改登录页 4 条提示和表单误报 2. 下一轮核对必填项 3. 产品看方案文档 4. 客服回话术 17 条",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#2A 导出表格格式核对",
+      "pane": "w1A:p02",
+      "task_id": 2,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000002.jsonl:102",
+      "raw": "AWAITING: 1. 外部新样本文件 2. 批挂载（说「报总管」） 3. 批列表改动",
+      "awaiting_items": [
+        "1. 外部新样本文件 2. 批挂载（说「报总管」） 3. 批列表改动"
+      ],
+      "awaiting": "1. 外部新样本文件 2. 批挂载（说「报总管」） 3. 批列表改动",
+      "snapshot_awaiting": "1. 外部新样本文件 2. 批挂载（说「报总管」） 3. 批列表改动",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#3 列表导出样本分析",
+      "pane": "w1A:p03",
+      "task_id": 3,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000003.jsonl:103",
+      "raw": "AWAITING: 1. 部测试环境要你说「部」 2. 对不上改表格？ 3. 等总管合main",
+      "awaiting_items": [
+        "1. 部测试环境要你说「部」 2. 对不上改表格？ 3. 等总管合main"
+      ],
+      "awaiting": "1. 部测试环境要你说「部」 2. 对不上改表格？ 3. 等总管合main",
+      "snapshot_awaiting": "1. 部测试环境要你说「部」 2. 对不上改表格？ 3. 等总管合main",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#4 示例后台登录摸底",
+      "pane": "w1A:p04",
+      "task_id": 4,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000004.jsonl:104",
+      "raw": "AWAITING: 1. 批部署测试服（aaaa0001） 2. 待合 demo-subset aaaa0001 3. 只读登录核选择器 4. 测试员开子账号",
+      "awaiting_items": [
+        "1. 批部署测试服（aaaa0001） 2. 待合 demo-subset aaaa0001 3. 只读登录核选择器 4. 测试员开子账号"
+      ],
+      "awaiting": "1. 批部署测试服（aaaa0001） 2. 待合 demo-subset aaaa0001 3. 只读登录核选择器 4. 测试员开子账号",
+      "snapshot_awaiting": "1. 批部署测试服（aaaa0001） 2. 待合 demo-subset aaaa0001 3. 只读登录核选择器 4. 测试员开子账号",
+      "snapshot_has_items": false,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#5 表单保存接入",
+      "pane": "w1A:p05",
+      "task_id": 5,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000005.jsonl:105",
+      "raw": "AWAITING: 1. 你点 DEMO01 保存看新提示 2. 定 DEMO01：维持等齐再录 / 再问用户",
+      "awaiting_items": [
+        "1. 你点 DEMO01 保存看新提示 2. 定 DEMO01：维持等齐再录 / 再问用户"
+      ],
+      "awaiting": "1. 你点 DEMO01 保存看新提示 2. 定 DEMO01：维持等齐再录 / 再问用户",
+      "snapshot_awaiting": "1. 你点 DEMO01 保存看新提示 2. 定 DEMO01：维持等齐再录 / 再问用户",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#6 备注栏样式适配",
+      "pane": "w1A:p06",
+      "task_id": 6,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000006.jsonl:106",
+      "raw": "AWAITING: 1. aaaa0002 是否合进 main 2. 备注栏按方案改吗",
+      "awaiting_items": [
+        "1. aaaa0002 是否合进 main 2. 备注栏按方案改吗"
+      ],
+      "awaiting": "1. aaaa0002 是否合进 main 2. 备注栏按方案改吗",
+      "snapshot_awaiting": "1. aaaa0002 是否合进 main 2. 备注栏按方案改吗",
+      "snapshot_has_items": false,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#B 看板问题记录页",
+      "pane": "w1A:p07",
+      "task_id": 7,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000007.jsonl:107",
+      "raw": "AWAITING:\n1. 看方案：/Users/examplex/Projects/Tower/.local/handoff/#7 看板问题页 · 方案.html\n2. 拍板：告警来源（A 先只上审计失败，B 全落盘，建议 B）\n3. 拍板：凭据与脚本位置、未修复口径、页面入口位置",
+      "awaiting_items": [
+        "看方案：/Users/examplex/Projects/Tower/.local/handoff/#7 看板问题页 · 方案.html",
+        "拍板：告警来源（A 先只上审计失败，B 全落盘，建议 B）",
+        "拍板：凭据与脚本位置、未修复口径、页面入口位置"
+      ],
+      "awaiting": "看方案：/Users/examplex/Projects/Tower/.local/handoff/#7 看板问题页 · 方案.html；拍板：告警来源（A 先",
+      "snapshot_awaiting": "看方案：/Users/examplex/Projects/Tower/.local/handoff/#7 看板问题页 · 方案.html；拍板：告警来源（A 先",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#8 复核提示精简",
+      "pane": "w1A:p08",
+      "task_id": 8,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000008.jsonl:108",
+      "raw": "AWAITING:\n1. 待合，需经总管 worktree-8-hint aaaa0003 aaaa0004\n2. 等 Codex 第二轮\n3. 拍报错/告警 5 件事：/Users/examplex/Projects/DemoApp/.local/handoff/#8 复核提示精简 · 方案.html",
+      "awaiting_items": [
+        "待合，需经总管 worktree-8-hint aaaa0003 aaaa0004",
+        "等 Codex 第二轮",
+        "拍报错/告警 5 件事：/Users/examplex/Projects/DemoApp/.local/handoff/#8 复核提示精简 · 方案.html"
+      ],
+      "awaiting": "待合，需经总管 worktree-8-hint aaaa0003 aaaa0004；等 Codex 第二轮；拍报错/告警 5 件事：/Users/example",
+      "snapshot_awaiting": "待合，需经总管 worktree-8-hint aaaa0003 aaaa0004；等 Codex 第二轮；拍报错/告警 5 件事：/Users/example",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#9 列表名称显示不全",
+      "pane": "w1A:p09",
+      "task_id": 9,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000009.jsonl:109",
+      "raw": "AWAITING: 测试员答复「单独一行的编号留还是删、组间要不要空行」",
+      "awaiting_items": [
+        "测试员答复「单独一行的编号留还是删、组间要不要空行」"
+      ],
+      "awaiting": "测试员答复「单独一行的编号留还是删、组间要不要空行」",
+      "snapshot_awaiting": "测试员答复「单独一行的编号留还是删、组间要不要空行」",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "蓝"
+    },
+    {
+      "name": "#10 使用率分部门统计",
+      "pane": "w1A:p10",
+      "task_id": 10,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000010.jsonl:110",
+      "raw": "AWAITING:\n1. 批 /Users/examplex/Projects/DemoApp/.local/handoff/#10 使用率分部门统计 · 修改方案.html",
+      "awaiting_items": [
+        "批 /Users/examplex/Projects/DemoApp/.local/handoff/#10 使用率分部门统计 · 修改方案.html"
+      ],
+      "awaiting": "批 /Users/examplex/Projects/DemoApp/.local/handoff/#10 使用率分部门统计 · 修改方案.html",
+      "snapshot_awaiting": "批 /Users/examplex/Projects/DemoApp/.local/handoff/#10 使用率分部门统计 · 修改方案.html",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#11 统计页按开关显示",
+      "pane": "w1A:p11",
+      "task_id": 11,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000011.jsonl:111",
+      "raw": "AWAITING:\n1. 批演示方案 4 项\n2. /Users/examplex/Projects/DemoApp/.local/handoff/#11 统计页按开关显示 · 方案.html",
+      "awaiting_items": [
+        "批演示方案 4 项",
+        "/Users/examplex/Projects/DemoApp/.local/handoff/#11 统计页按开关显示 · 方案.html"
+      ],
+      "awaiting": "批演示方案 4 项；/Users/examplex/Projects/DemoApp/.local/handoff/#11 统计页按开关显示 · 方案.html",
+      "snapshot_awaiting": "批演示方案 4 项；/Users/examplex/Projects/DemoApp/.local/handoff/#11 统计页按开关显示 · 方案.html",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#12 8 条消息未自动同步",
+      "pane": "w1A:p12",
+      "task_id": 12,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000012.jsonl:112",
+      "raw": "AWAITING:\n1. Codex 实现 A(不含主项)+B 中\n2. 合并主编号判定待离线验证",
+      "awaiting_items": [
+        "Codex 实现 A(不含主项)+B 中",
+        "合并主编号判定待离线验证"
+      ],
+      "awaiting": "Codex 实现 A(不含主项)+B 中；合并主编号判定待离线验证",
+      "snapshot_awaiting": "Codex 实现 A(不含主项)+B 中；合并主编号判定待离线验证",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "蓝"
+    },
+    {
+      "name": "#13 页面录制脚本分析",
+      "pane": "w1A:p13",
+      "task_id": 13,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000013.jsonl:113",
+      "raw": "AWAITING: 待合 worktree-task-13-demo aaaa0005；测试员给试跑编号",
+      "awaiting_items": [
+        "待合 worktree-task-13-demo aaaa0005；测试员给试跑编号"
+      ],
+      "awaiting": "待合 worktree-task-13-demo aaaa0005；测试员给试跑编号",
+      "snapshot_awaiting": "待合 worktree-task-13-demo aaaa0005；测试员给试跑编号",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "蓝"
+    },
+    {
+      "name": "#A 自动关空闲 Codex",
+      "pane": "w1A:p14",
+      "task_id": 14,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000014.jsonl:114",
+      "raw": "AWAITING:\n1. 批准在 worktree 的 settings.json 加 PostToolUse 试跑\n2. 审讲解页：/Users/examplex/Projects/Tower/.local/handoff/#A 自动关空闲 Codex · 方案.html\n3. 请输入 /rename #A 自动关空闲 Codex",
+      "awaiting_items": [
+        "批准在 worktree 的 settings.json 加 PostToolUse 试跑",
+        "审讲解页：/Users/examplex/Projects/Tower/.local/handoff/#A 自动关空闲 Codex · 方案.html",
+        "请输入 /rename #A 自动关空闲 Codex"
+      ],
+      "awaiting": "批准在 worktree 的 settings.json 加 PostToolUse 试跑；审讲解页：/Users/examplex/Projects/Towe",
+      "snapshot_awaiting": "批准在 worktree 的 settings.json 加 PostToolUse 试跑；审讲解页：/Users/examplex/Projects/Towe",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#15 表单字段核对",
+      "pane": "w1A:p15",
+      "task_id": 15,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000015.jsonl:115",
+      "raw": "AWAITING:\n1. 确认是否启用新界面\n2. 拍行数改合计 6 行（建议改）\n3. 转客服提示话术 2 条\n4. 拍校验方案 A/B/C",
+      "awaiting_items": [
+        "确认是否启用新界面",
+        "拍行数改合计 6 行（建议改）",
+        "转客服提示话术 2 条",
+        "拍校验方案 A/B/C"
+      ],
+      "awaiting": "确认是否启用新界面；拍行数改合计 6 行（建议改）；转客服提示话术 2 条；拍校验方案 A/B/C",
+      "snapshot_awaiting": "确认是否启用新界面；拍行数改合计 6 行（建议改）；转客服提示话术 2 条；拍校验方案 A/B/C",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#16 页面元素定位分析",
+      "pane": "w1A:p16",
+      "task_id": 16,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000016.jsonl:116",
+      "raw": "AWAITING: Codex 第七轮（复核豁免 + 留痕句）完成；测试员回复合并问题",
+      "awaiting_items": [
+        "Codex 第七轮（复核豁免 + 留痕句）完成；测试员回复合并问题"
+      ],
+      "awaiting": "Codex 第七轮（复核豁免 + 留痕句）完成；测试员回复合并问题",
+      "snapshot_awaiting": "Codex 第七轮（复核豁免 + 留痕句）完成；测试员回复合并问题",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "蓝"
+    },
+    {
+      "name": "#17 CSV 导入乱码排查",
+      "pane": "w1A:p17",
+      "task_id": 17,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000017.jsonl:117",
+      "raw": "AWAITING:\n1. 方案②待批：先改回执、分批暂缓\n2. /Users/examplex/Projects/DemoApp/.local/handoff/#17 CSV导入乱码 · 修改方案②.html\n3. 提示文案要不要出",
+      "awaiting_items": [
+        "方案②待批：先改回执、分批暂缓",
+        "/Users/examplex/Projects/DemoApp/.local/handoff/#17 CSV导入乱码 · 修改方案②.html",
+        "提示文案要不要出"
+      ],
+      "awaiting": "方案②待批：先改回执、分批暂缓；/Users/examplex/Projects/DemoApp/.local/handoff/#17 CSV导入乱码 · 修改",
+      "snapshot_awaiting": "方案②待批：先改回执、分批暂缓；/Users/examplex/Projects/DemoApp/.local/handoff/#17 CSV导入乱码 · 修改",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "#18 联系方式缺失时提示备用栏",
+      "pane": "w1A:p18",
+      "task_id": 18,
+      "status": "在跑",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000018.jsonl:118",
+      "raw": "AWAITING: 新原句复跑 subagent 回报（样例 ×1）；断行那件：是否授权 ①只读 dry-run 拉终态 ②若判登记再写入折行表",
+      "awaiting_items": [
+        "新原句复跑 subagent 回报（样例 ×1）；断行那件：是否授权 ①只读 dry-run 拉终态 ②若判登记再写入折行表"
+      ],
+      "awaiting": "新原句复跑 subagent 回报（样例 ×1）；断行那件：是否授权 ①只读 dry-run 拉终态 ②若判登记再写入折行表",
+      "snapshot_awaiting": "新原句复跑 subagent 回报（样例 ×1）；断行那件：是否授权 ①只读 dry-run 拉终态 ②若判登记再写入折行表",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "绿",
+      "expected": "绿"
+    },
+    {
+      "name": "#2B 历史样本规则分析",
+      "pane": "w1A:p19",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000019.jsonl:119",
+      "raw": "AWAITING:\n1. 拍复核方案 A/B\n2. 批写新配置清单\n3. 等外部样本文件\n4. 名称两种写法待核",
+      "awaiting_items": [
+        "拍复核方案 A/B",
+        "批写新配置清单",
+        "等外部样本文件",
+        "名称两种写法待核"
+      ],
+      "awaiting": "拍复核方案 A/B；批写新配置清单；等外部样本文件；名称两种写法待核",
+      "snapshot_awaiting": "只读核对进行中；拍复核方案 A/B；批写新配置清单；名称两种写法待核",
+      "snapshot_has_items": true,
+      "same_round": false,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "工作总管",
+      "pane": "w1A:p20",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000020.jsonl:120",
+      "raw": "",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "灰",
+      "expected": "灰"
+    },
+    {
+      "name": "会话看板",
+      "pane": "w1A:p21",
+      "task_id": null,
+      "status": "在跑",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000021.jsonl:121",
+      "raw": "AWAITING:\n1. 定时提醒照预览做吗；提醒框上点「完成」会顺便把这条待办勾掉（建议这样）\n2. 讲解页列表要不要排除任务书（建议排除）",
+      "awaiting_items": [
+        "定时提醒照预览做吗；提醒框上点「完成」会顺便把这条待办勾掉（建议这样）",
+        "讲解页列表要不要排除任务书（建议排除）"
+      ],
+      "awaiting": "定时提醒照预览做吗；提醒框上点「完成」会顺便把这条待办勾掉（建议这样）；讲解页列表要不要排除任务书（建议排除）",
+      "snapshot_awaiting": "定时提醒照预览做吗；提醒框上点「完成」会顺便把这条待办勾掉（建议这样）；讲解页列表要不要排除任务书（建议排除）",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "绿",
+      "expected": "绿"
+    },
+    {
+      "name": "board-docwho2 增量解析",
+      "pane": "w1A:p22",
+      "task_id": null,
+      "status": "在跑",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000022.jsonl:122",
+      "raw": "",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "绿",
+      "expected": "绿"
+    },
+    {
+      "name": "想法总管",
+      "pane": "w1A:p23",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-Tower/00000000-0000-4000-8000-000000000023.jsonl:123",
+      "raw": "",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "灰",
+      "expected": "灰"
+    },
+    {
+      "name": "任务台账",
+      "pane": "w1A:p24",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000024.jsonl:124",
+      "raw": "",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "灰",
+      "expected": "灰"
+    },
+    {
+      "name": "多用户配置",
+      "pane": "w1A:p25",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000025.jsonl:125",
+      "raw": "AWAITING:\n1. aaaa0006 部不部测试服：等你说「部」。\n2. 部署台部完 aaaa0007 后，我只读找一份带对照表的截图。\n3. #11 统计页改完把提交号交来，我审过再合。",
+      "awaiting_items": [
+        "aaaa0006 部不部测试服：等你说「部」。",
+        "部署台部完 aaaa0007 后，我只读找一份带对照表的截图。",
+        "#11 统计页改完把提交号交来，我审过再合。"
+      ],
+      "awaiting": "aaaa0006 部不部测试服：等你说「部」。；部署台部完 aaaa0007 后，我只读找一份带对照表的截图。；#11 统计页改完把提交号交来，我审过再合。",
+      "snapshot_awaiting": "部署台部完 aaaa0007 后，我找一份带对照表的截图。；#11 统计页改完把提交号交来，我审过再合。",
+      "snapshot_has_items": true,
+      "same_round": false,
+      "current": "蓝",
+      "expected": "橙"
+    },
+    {
+      "name": "部署台",
+      "pane": "w1A:p26",
+      "task_id": null,
+      "status": "在跑",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000026.jsonl:126",
+      "raw": "",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "绿",
+      "expected": "绿"
+    },
+    {
+      "name": "日报审核台",
+      "pane": "w1A:p27",
+      "task_id": null,
+      "status": "空闲",
+      "source": "/Users/examplex/.claude/projects/-Users-examplex-Projects-DemoApp/00000000-0000-4000-8000-000000000027.jsonl:127",
+      "raw": "AWAITING: 无",
+      "awaiting_items": [],
+      "awaiting": "",
+      "snapshot_awaiting": "",
+      "snapshot_has_items": true,
+      "same_round": true,
+      "current": "灰",
+      "expected": "灰"
+    }
+  ]
+}

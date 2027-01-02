@@ -1,0 +1,23 @@
+{
+  "id": "sidechat",
+  "name": "旁聊",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "message-circle-dashed",
+  "category": "chat",
+  "guest": false,
+  "description": "在主对话旁开临时多标签小窗追问，自动带近期上下文、不污染主线，结论一键带回",
+  "permissions": [
+    "在会话页顶栏与划词浮钮旁提供旁聊入口，右侧展开多标签旁聊面板",
+    "只读摘取当前会话最近几轮文字，调用本机快速模型回答，不修改文件也不写入主会话"
+  ],
+  "routes": {
+    "POST /sidechat/ask": {"call": "web:post_ask", "raw": true}
+  },
+  "provides": {
+    "chat.more_tiles": "hooks:more_tiles",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons"
+  }
+}

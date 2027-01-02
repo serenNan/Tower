@@ -1,0 +1,52 @@
+{
+  "id": "docs",
+  "name": "讲解页",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "book-open",
+  "category": "docs",
+  "description": "集中看讲解页，能批注、能拍板",
+  "permissions": [
+    "读取白名单栏目（handoff、日报、发客户、发领导等）中的讲解页文件",
+    "读写 .local/docs-seen.json、.local/docs-pins.json、讲解页批注与旧版存档（.local/docs-versions/）",
+    "提供 /docs、/docs/r、/docs/m、/docs/pins、/docs/ver、/annot、/v/* 路由"
+  ],
+  "nav": {
+    "path": "/docs",
+    "after": "/voice",
+    "group": "阅读",
+    "words": "文档 方案 报告",
+    "warm": true,
+    "usual": ["wide", "phone"],
+    "rank": 10,
+    "reload": "all",
+    "pages": ["/docs/r"]
+  },
+  "routes": {
+    "GET /docs": {"call": "web:docs_get", "raw": true},
+    "GET /docs/r": {"call": "web:docs_get", "raw": true},
+    "GET /docs/m": {"call": "web:docs_get", "raw": true},
+    "GET /docs/ver": {"call": "web:ver_get", "raw": true},
+    "GET /annot": {"call": "web:annot_get", "raw": true},
+    "GET /v/*": {"call": "web:version_get", "raw": true},
+    "POST /annot": {"call": "web:annot_post", "raw": true},
+    "POST /docs/pins": {"call": "web:pins_post", "raw": true}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "docs.panel_section": "hooks:panel_section",
+    "docs.panel_buttons": "hooks:panel_buttons",
+    "docs.doclink_cards": "hooks:doclink_cards",
+    "docs.locate_pinned": "hooks:locate_pinned",
+    "docs.file_enhance": "hooks:file_enhance",
+    "docs.pinned_file": "hooks:pinned_file",
+    "docs.author_paths": "hooks:author_paths",
+    "docs.author_pane_for": "hooks:author_pane_for",
+    "docs.seen_load": "hooks:seen_load",
+    "docs.seen_unread": "hooks:seen_unread",
+    "docs.reader_url": "hooks:reader_url",
+    "warm.caches": "hooks:warm_caches",
+    "warm.wait": "hooks:warm_wait"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pomodoro",
+  "name": "番茄钟",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "timer",
+  "category": "other",
+  "description": "顶栏倒计时，到点提醒你休息",
+  "permissions": [
+    "在本机浏览器存储计时状态、开关与时长配置"
+  ],
+  "routes": {
+    "GET /pomo-preview": {"call": "web:preview_page", "raw": true},
+    "GET /pomo-preview/frame": {"call": "web:preview_frame", "raw": true}
+  },
+  "provides": {
+    "chat.more_tiles": "api:more_tiles",
+    "page.head": "api:page_head",
+    "page.css": "api:page_css",
+    "page.html": "api:page_html",
+    "page.js": "api:page_js",
+    "settings.panel": "api:settings_panel",
+    "keys.group": "api:keys_group"
+  }
+}

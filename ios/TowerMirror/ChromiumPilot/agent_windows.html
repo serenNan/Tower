@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>新窗口</title>
+<p id=told>还没有消息</p>
+<button onclick="opened(window.open('/child'))">开窗口</button>
+<button onclick="const w = window.open('about:blank'); opened(w); w.document.write('<title>写入页</title><p style=\'background:#ffc107\'>先开后写的内容</p>'); w.document.close()">先开后写</button>
+<button onclick="const w = window.open(''); opened(w); setTimeout(() => w.location = '/child', 300)">先开后跳</button>
+<button onclick="fetch('/draft.pdf').then(r => r.blob()).then(b => opened(window.open(window.URL.createObjectURL(b))))">预览提单</button>
+<form method=post action=/submit target=_blank><input type=hidden name=no value=BL123><button>提交到新窗口</button></form>
+<a href="/child">本页链接</a> <a href="/private">要登录的链接</a> <a href=/cut>断开的下载</a> <a href=/drip>慢慢下</a> <a href=/file>下载账单</a> <a href=/file target=_blank>新窗口下载</a> <a href="/file?late" target=_blank>新窗口慢下载</a>
+<button onclick="const a = document.createElement('a'); a.href = window.URL.createObjectURL(new Blob(['本机'])); a.download = '本机生成.txt'; a.click()">导出</button>
+<button onclick="alert('开始导出'); location = '/file'">先弹窗再下</button> <input aria-label="单号"> <button onclick="location = '/cut'">按单号下</button>
+<script>
+  const opened = w => told.textContent = w ? '拿到窗口' : '窗口被拦';
+  addEventListener('message', event => told.textContent = event.data);
+</script>

@@ -1,0 +1,30 @@
+{
+  "id": "hub",
+  "name": "总管派活",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "network",
+  "category": "tasks",
+  "description": "总管替你派活、开线、关线，任务都记进台账",
+  "requires": ["messages"],
+  "permissions": [
+    "读写本机任务台账（.local/tasks.json）与派活分工设置",
+    "开线、关线、合并代码分支及触发总管看板"
+  ],
+  "routes": {
+    "GET /ledger": {"call": "web:ledger_page", "raw": true},
+    "GET /ledger/m": {"call": "web:ledger_page", "raw": true},
+    "POST /ledger/title": {"call": "web:ledger_title", "raw": true, "preview": "TOWER_TASKS_FILE"},
+    "POST /ledger/tag": {"call": "web:ledger_tag", "raw": true}
+  },
+  "provides": {
+    "hub.title_map": "hooks:title_map",
+    "hub.sync_tag": "hooks:sync_tag",
+    "hub.sync_title": "hooks:sync_title",
+    "hub.by_pane": "hooks:by_pane",
+    "quota.roles_panel": "hooks:quota_roles_panel",
+    "quota.roles_post": "hooks:quota_roles_post",
+    "hub.ledger": "hooks:ledger",
+    "resident.daily_names": "hooks:daily_names"
+  }
+}

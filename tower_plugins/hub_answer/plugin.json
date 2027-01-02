@@ -1,0 +1,28 @@
+{
+  "id": "hub_answer",
+  "name": "总管处答题",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "message-circle-question",
+  "category": "tasks",
+  "guest": false,
+  "requires": ["bots"],
+  "description": "在总管对话的输入框上方汇总下属会话等你拍的问题，点选项就直接送回那条会话，不用逐个打开",
+  "permissions": [
+    "读取同归属任务会话的最后一条回复和正弹着的选择题，回复里会话页本来就点得开的讲解页、文件、图片和网址一并列出",
+    "你点了答案才把它发进那条会话；对方的问题已经变了就不发",
+    "运行记录写在 .local/hub-answer.log，不记问题和答案的文字",
+    "答过什么记在 .local/hub-answer/，你下次跟总管说话时当幕后说明带给它，带完就删；不另发消息"
+  ],
+  "routes": {
+    "GET /hub-answer/list": "web:listing",
+    "POST /hub-answer/send": {"call": "web:send", "raw": true, "preview": "TOWER_HUB_ANSWER_LOG"}
+  },
+  "provides": {
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.notice": "hooks:chat_notice",
+    "chat.no_waitlist": "hooks:no_waitlist",
+    "hub.questions": "hooks:asked"
+  }
+}

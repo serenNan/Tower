@@ -1,0 +1,47 @@
+
+ ▀▀█  v1.5.2
+ █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more
+ Press ctrl+o to show full startup help and loaded resources.
+
+ Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.
+
+
+[Context]
+  ~/.pi/agent/AGENTS.md
+
+[Skills]
+  analyze-project, anysearch, cavecrew, caveman, caveman-commit, caveman-compress, caveman-help, caveman-review, caveman-stats, cc-changelog, claude-agent-router, code-reviewer,
+conversation-note, daily-summary, debugger, doc, docx, drawio-skill, find-skills, frontend-design, herdr, html-creator, learn, memory-search, openspec-apply-change, openspec-archive-change,
+openspec-explore, openspec-propose, order-manage, pack-delivery, pdf-creator, playwright-cli, pptx, progress, project-review, skill-creator, tg-send, thesis-doctor, todo, web-access, web-note,
+xlsx
+
+[Extensions]
+  clawd-on-desk, herdr-agent-state.ts, orca-agent-status.ts, orca-prefill.ts, orca-titlebar-spinner.ts, todo-nudge.ts, tower-board.ts
+
+
+ 只回答甲两个字，不要别的
+
+
+ 甲
+
+ Navigated to selected point
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+只回答乙两个字，不要别的
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/private/tmp/rewind-probe/pi
+↑16k ↓6 R21k CH98.7% 9.6%/128k (auto)                                                                                                                     workbuddy/deepseek-v4.1-flash • medium

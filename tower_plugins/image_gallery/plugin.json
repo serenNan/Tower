@@ -1,0 +1,24 @@
+{
+  "id": "image_gallery",
+  "name": "会话图片",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "images",
+  "category": "chat",
+  "guest": false,
+  "description": "会话页顶栏图片按钮：把本会话发过的图片按天列在一起，可只看我发的或 AI 给的，点开看大图，也能跳回原处",
+  "permissions": [
+    "在会话页顶栏提供图片按钮和居中浮窗，在看大图窗口里多两个按钮",
+    "只读扫描当前会话的聊天记录，返回图片链接和所在消息，不另存图片"
+  ],
+  "routes": {
+    "POST /image-gallery/list": {"call": "web:post_list", "raw": true, "preview": "TOWER_IMAGE_GALLERY_LOG"}
+  },
+  "provides": {
+    "chat.more_tiles": "hooks:more_tiles",
+    "chat.css": "hooks:chat_css",
+    "chat.js": "hooks:chat_js",
+    "chat.buttons": "hooks:chat_buttons",
+    "chat.menu_items": "hooks:menu_items"
+  }
+}

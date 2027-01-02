@@ -1,0 +1,12 @@
+{
+  "next_id": 8,
+  "tasks": [
+    {"id": 1, "title": "邮编 270000003 方案", "report": "tests/fixtures/reports/done-ok.md", "state": "running"},
+    {"id": 2, "title": "乙方账号权限梳理", "report": "tests/fixtures/reports/partial.md", "state": "running"},
+    {"id": 3, "title": "庚方截单联调排障", "report": "tests/fixtures/reports/failed.md", "state": "running"},
+    {"id": 4, "title": "天方部署验收清单", "report": "tests/fixtures/reports/no-tldr.md", "state": "running"},
+    {"id": 5, "title": "超长 TL;DR 截断样本", "report": "tests/fixtures/reports/long-tldr.md", "state": "running"},
+    {"id": 6, "title": "庚方失败票 ONEYZZ6QKX", "report": "tests/fixtures/reports/oneyta-real.md", "state": "done"},
+    {"id": 7, "title": "手册审计 skill", "report": "tests/fixtures/reports/manual-audit.md", "state": "awaiting"}
+  ]
+}

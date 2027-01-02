@@ -1,0 +1,29 @@
+hub_session
+__pycache__/
+*.pyc
+.local/
+PROGRESS.md
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# Xcode
+DerivedData/
+xcuserdata/
+build/
+*.xcuserstate
+
+# 不入库：语音通话原型（归语音助手线）、账号切换说明
+phone-bridge/
+WORKBUDDY-ACCOUNT.md
+
+# 本地参考仓库（只读克隆）
+ref/
+
+# 本机临时目录与脚本（只在主树，不入库）
+/Lite/
+/.playwright-cli/
+skills/central-hub/scripts/launch_tower_review.sh
+
+# 方案文档不公开：这里只是指向 .local/private/openspec 的链接（tools/public_guard.py link）；真目录照常显示，免得草稿藏着被删
+/openspec
+!/openspec/

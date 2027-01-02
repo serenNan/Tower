@@ -1,0 +1,14 @@
+{
+  "id": "ai_pi",
+  "name": "Pi",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "pi",
+  "category": "chat",
+  "description": "接入 Pi：看对话、回退、新建会话",
+  "permissions": [
+    "只读本机 Pi 的会话记录和模型清单",
+    "你在网页上新建会话、回退时，替你操作 Pi 的终端窗格"
+  ],
+  "ai": {"key": "pi", "module": "tool"}
+}

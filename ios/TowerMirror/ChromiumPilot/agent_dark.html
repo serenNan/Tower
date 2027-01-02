@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>变深色</title>
+<style>body{margin:0;padding:12px;background:#fff;color:#141414;font:bold 16px sans-serif}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+h1{margin:0 0 8px;font-size:20px}[data-spot]{display:block;box-sizing:border-box;width:100%;height:28px;margin:0;padding:3px 8px;border:0;overflow:hidden}.scene{position:relative;grid-column:1/-1;height:104px}.scene>*{position:absolute;width:100%;height:100%}.yellow{background:#ffc107}.mail table,.mail th,.mail td{width:100%;padding:0;border-spacing:0;font-weight:400}.mail th{background:#ccc}.slow{transition:background-color .3s}.fade{opacity:0;transition:opacity .4s}
+i{display:block;width:40px;height:20px;transition:all .2s}.bar{height:3px;margin:3px 0;background:#333}.line::before,.menu::before,.menu::after,.press::before{content:'';display:block;height:3px;background:#333}.menu{position:relative;height:3px;margin:8px 0;background:#333}.menu::before,.menu::after{position:absolute;width:100%;top:-7px}.menu::after{top:7px}.press{height:20px;padding-top:8px;box-sizing:border-box;background:#fff}
+.mask{width:20px;background:#333;-webkit-mask:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22%3E%3Ccircle cx=%224%22 cy=%224%22 r=%224%22/%3E%3C/svg%3E')}@media (max-width:420px){.narrow{background:#ffc107}}</style>
+<h1>补料页面</h1><main id="spots"></main>
+<script>
+// 每格一种写法：data-spot 是名字，带 data-keep 的底要保持原样（没写底色的按钮是内核配的灰），其余要变成深色；两种都得看得清。用 ?名字 选一页。
+const kind = location.search.slice(1).split('&')[0], away = `http://localhost:${location.port}/dark`, add = html => spots.insertAdjacentHTML('beforeend', html);
+const define = (name, mode, html) => customElements.define(name, class extends HTMLElement { constructor() { super(); this.attachShadow({mode}).innerHTML = html; } });
+const picture = "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%229%22 height=%229%22%3E%3Crect width=%229%22 height=%229%22 fill=%22%23dfe9f3%22/%3E%3C/svg%3E')";
+const drawing = (shape, width) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="16">${shape}</svg>`)}`;
+const mark = drawing('<path d="M2 5h20v6h-20zM40 5h20v6h-20zM78 5h20v6h-20z" fill="#04246a"/>', 112), pair = drawing('<path d="M2 5h20v6h-20zM40 5h20v6h-20z" fill="#04246a"/><path d="M62 5h45v6h-45z" fill="#ff6a00"/>', 112);
+// 点阵小图标：矢量的内核会换色，点阵的它只换灰黑的。
+const icon = color => { const pad = document.createElement('canvas'); pad.width = pad.height = 48; const pen = pad.getContext('2d'); pen.fillStyle = color; for (const y of [8, 20, 32]) pen.fillRect(6, y, 36, 8); return pad.toDataURL(); };
+// 小框盖在照片、视频上的那几页用的格子：带 data-keep 的底下有绿色的照片或视频，要看得穿；不带的单独放着，要看得清。
+const green = drawing('<rect width="112" height="16" fill="#2fa36b"/>', 112), photo = `<img src="${green}" style="object-fit:fill">`, frame = src => `<iframe src="${src}" style="border:0"></iframe>`;
+const plain = (name, html, more = '') => `<div class="scene" data-spot="${name}" style="grid-column:auto;height:84px;padding:0;${more}">${html}</div>`, cell = (...what) => plain(...what).replace(' style', ' data-keep style');
+// 平面画布里写几行深色字。
+const scribble = canvas => { const pen = canvas.getContext('2d'); pen.fillStyle = '#222'; pen.font = 'bold 16px sans-serif'; for (let y = 20; y < 84; y += 24) pen.fillText('提单号　船名航次　起运港', 8, y); };
+const inset = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+// 数一下看了几次颜色、标记变了几次：停下来以后不该再动。
+const count = () => {
+  const real = window.getComputedStyle;
+  window.moves = window.looks = window.flips = 0;
+  new MutationObserver(changes => { window.flips += changes.length; }).observe(document, {subtree: true, attributes: true, attributeFilter: ['data-tower-tone']});
+  window.getComputedStyle = (...node) => { window.looks++; return real(...node); };
+};
+const pages = {
+  '': () => {
+    add(`<p data-spot="普通段落">普通段落</p><x-open data-spot="开放组件">放进开放组件</x-open><x-shut data-spot="封闭组件">放进封闭组件</x-shut>
+      <iframe data-spot="同站框架" src="/dark?inside"></iframe><iframe data-spot="别站框架" src="${away}?inside"></iframe><iframe data-spot="别站框架里的框架" src="${away}?nest"></iframe>
+      <p data-spot="带小图标的白底" style="background:#fff ${picture} no-repeat right">带小图标的白底</p><p data-spot="强制颜色" style="color:#00508e!important">网站强制的深蓝字</p>
+      <p data-spot="渐变填色的字" style="background:linear-gradient(#111,#444);-webkit-background-clip:text;color:transparent">渐变填色的字</p>
+      <svg data-spot="没有底的图表"><text x="8" y="20" fill="#333">没有底的图表</text></svg><svg data-spot="大的矢量图" viewBox="0 0 100 24"><path d="M3 12h90M3 6h90M3 18h90" stroke="#141414" stroke-width="3"/></svg>
+      <svg data-spot="白底图表"><rect width="600" height="40" fill="#fff"/><text x="8" y="20" fill="#333">白底图表</text></svg><svg data-spot="带字的小图" style="width:60px;padding:0"><rect width="60" height="28" fill="#dbe7fb"/><text x="12" y="20" fill="#234">小图</text></svg>
+      <p data-spot="小图标"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 5h18M2 11h18M2 17h18" stroke="#0a2f6e" stroke-width="4"/></svg></p>
+      <p data-spot="深蓝的点阵图标"><img width="22" height="22" src="${icon('#0a2f6e')}"></p><p data-spot="拿底图放的图标"><b style="display:block;width:22px;height:22px;background:url('${icon('#0a2f6e')}') 0 0/22px no-repeat"></b></p>
+      <p data-spot="深蓝页头上的白图标" style="background:#0a2f6e"><img width="22" height="22" src="${icon('#fff')}"></p><p data-spot="黑页头上的白箭头" style="background:#121212"><b style="display:inline-block;border:11px solid transparent;border-top-color:#fff"></b></p><p data-spot="深蓝页头上的白箭头" style="background:#0a2f6e"><b style="display:inline-block;border:11px solid transparent;border-top-color:#fff"></b></p>
+      <input data-spot="没写底色的输入框" value="没写底色的输入框" style="border:1px solid #888;color:#333"><input data-spot="没边框的输入框" value="没边框的输入框" style="color:#333"><button data-spot="没写底色的按钮" data-keep style="border:1px solid #888;color:#333">没写底色的按钮</button><button data-spot="没边框的按钮" data-keep style="color:#333">没边框的按钮</button>
+      <p data-spot="菜单横条"><i class="bar"></i><i class="bar"></i></p><p data-spot="画出来的横条"><i class="line"></i></p><p data-spot="拿底色画的图标"><i class="mask"></i></p>
+      <p data-spot="三道杠按钮"><i class="menu"></i></p><p data-spot="白按钮上的横条"><i class="press"></i></p>
+      <p data-spot="深蓝页头上的白横条" style="background:#0a2f6e"><i class="bar" style="background:#fff"></i><i class="bar" style="background:#fff"></i></p>
+      <img data-spot="深色的标志" src="${mark}"><a data-spot="当背景放的标志" style="background:url('${mark}') no-repeat"></a><img data-spot="两种颜色的标志" data-keep src="${pair}"><a data-spot="两种颜色当背景" data-keep style="background:url('${pair}') no-repeat"></a>
+      <div style="position:fixed;inset:0;pointer-events:none;background:url('${drawing('<path d="M0 8h9" stroke="#888" stroke-opacity=".02"/>', 60)}')"></div>
+      <p data-spot="黄块里的横条" data-keep class="yellow"><i class="bar"></i></p><p data-spot="黄按钮" data-keep class="yellow">黄按钮</p><x-gray data-spot="组件里的灰表头" data-keep>组件里的灰表头</x-gray><iframe data-spot="别站框架里的黄底" data-keep src="${away}?tinted"></iframe><iframe data-spot="禁脚本的框架" data-keep sandbox="allow-same-origin" srcdoc="<body style='margin:0;padding:0 8px;background:#ffc107;color:#141414;font:bold 16px sans-serif'>禁脚本的框架"></iframe>
+      <p data-spot="新式颜色" data-keep style="background:oklch(0.82 0.16 80)">新式颜色的底</p><p data-spot="黄色渐变" data-keep style="background:linear-gradient(90deg,#ffe082,#ffb300)">黄色渐变</p>
+      <p data-spot="铺满的图片" data-keep style="background:${picture}">铺满的图片</p>
+      <canvas data-spot="画布" data-keep width="260" height="28"></canvas><div class="yellow" style="padding:4px"><p data-spot="黄块里的白卡片" style="background:#fff;height:20px;padding:0 8px;line-height:20px">黄块里的白卡片</p></div>
+      <div class="scene"><img src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="object-fit:cover"><b data-spot="压在照片上的字" data-keep style="top:12px;height:28px">压在照片上的字</b><b data-spot="压在照片上的横条" data-keep style="top:60px;width:49%;height:28px"><i class="bar"></i><i class="bar"></i></b><b style="top:60px;left:51%;width:49%;height:28px;background:#fffc"><img data-spot="照片上半透明页头里的标志" data-keep src="${pair}"></b></div>`);
+    const pen = document.querySelector('canvas').getContext('2d');
+    pen.fillStyle = '#333'; pen.font = 'bold 16px sans-serif'; pen.fillText('画布里的深色字', 8, 20);
+  },
+  // 过一会儿才变的：换底色、带过渡、换回白底、组件晚到、样式表晚到、后来才放进来。
+  later: () => {
+    add(`<p data-spot="换成黄底" data-keep>换成黄底</p><p data-spot="渐渐变黄" data-keep class="slow">渐渐变黄</p><p data-spot="换回白底" class="yellow">换回白底</p>
+      <x-late data-spot="晚到的组件" data-keep>晚到的组件</x-late><p data-spot="晚到的样式" data-keep class="late">晚到的样式</p><p data-spot="样式标签" data-keep class="styled">样式标签</p><p data-spot="拖窄才变黄" class="narrow">拖窄才变黄</p><p data-spot="加载层撤走后的字">加载层撤走后的字</p><div data-spot="正在写的正文" contenteditable>正在写的正文<b class="yellow">标黄</b></div><div data-spot="正文里的标黄" data-keep contenteditable><b style="display:block;background-color:#ffc107">正文里的标黄</b></div><div data-spot="正文里的灰表头" data-keep contenteditable class="mail"><table><tr><th>正文里的灰表头</table></div><div data-spot="正文里的普通格" contenteditable class="mail"><table><tr><td>正文里的普通格</table></div><div class="scene" style="height:84px"><img class="leaving" src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="object-fit:cover;width:49%"><b data-spot="照片撤走后的字" style="top:30px;width:49%;height:28px">照片撤走后的字</b><div class="fading" style="left:51%;width:49%;background:url('${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}') 0 0/cover"></div><b data-spot="底图藏起来后的字" style="top:30px;left:51%;width:49%;height:28px">底图藏起来后的字</b></div><div class="scene" style="height:84px"><img src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="object-fit:cover;width:49%"><div class="fade" style="width:49%;height:60px;top:12px;background:#fff"><p data-spot="淡入的白卡片" style="margin:16px 0">淡入的白卡片</p></div><img class="fade" src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="object-fit:cover;left:51%;width:49%"><b data-spot="淡入的照片上的字" data-keep style="top:30px;left:51%;width:49%;height:28px">淡入的照片上的字</b></div><div class="loader" style="position:fixed;inset:0;background:#0a2f6e;pointer-events:none"></div><div hidden><p data-spot="展开才露出的横条"><i class="bar"></i><i class="bar"></i></p></div><iframe data-spot="网页自己写的框架" data-keep></iframe><button data-spot="鼠标经过" data-keep class="brushed" style="background:#fff;color:#141414;font:inherit">鼠标经过</button>`);
+    document.head.insertAdjacentHTML('beforeend', '<style>.brushed:hover{background:#ffc107!important}</style>');
+    // 网页一直往自己写的框架里放东西，放到一半换成别的网站：没看完的旧内容要扔掉，不能在网页里报错。
+    window.faults = 0; addEventListener('error', () => window.faults++);
+    const gone = document.body.appendChild(document.createElement('iframe')); gone.style.cssText = 'position:absolute;width:9px;height:9px;opacity:0;border:0';
+    const fill = setInterval(() => gone.contentDocument ? gone.contentDocument.body.insertAdjacentHTML('beforeend', '<p style="background:#ffc107">旧内容</p>'.repeat(400)) : clearInterval(fill), 15);
+    setTimeout(() => { gone.src = `${away}?inside`; }, 700);
+    setTimeout(() => {
+      const [plain, slow, back] = spots.children;
+      document.querySelector('.loader').remove();
+      // 等压在上面的字标成原样了再撤，看它能不能改回来。
+      const wait = setInterval(() => {
+        window.caught = ['照片撤走后的字', '底图藏起来后的字'].every(name => document.querySelector(`[data-spot="${name}"]`).dataset.towerTone === 'keep');
+        if (!window.caught && performance.now() < 6000) return;
+        clearInterval(wait);
+        document.querySelector('.leaving').remove();
+        document.querySelector('.fading').style.display = 'none';
+      }, 300);
+      document.querySelector('[hidden]').hidden = false;
+      // 直接改透明度，不换类名：等它们全透明的时候被看过了再淡入。
+      setTimeout(() => { for (const one of document.querySelectorAll('.fade')) one.style.opacity = 1; }, 900);
+      const blank = document.querySelector('iframe').contentDocument;
+      blank.open(); blank.write('<!doctype html><body style="margin:0;padding:0 8px;background:#ffc107;color:#141414;font:bold 16px sans-serif">网页自己写的框架'); blank.close();
+      plain.className = 'yellow'; slow.classList.add('yellow'); back.className = '';
+      define('x-late', 'open', '<style>div{background:#ccc;height:22px}</style><div><slot></slot></div>');
+      document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: '/late.css'}));
+      setTimeout(() => document.head.append(Object.assign(document.createElement('style'), {textContent: '.styled{background:#ccc}'})), 300);
+      add('<p data-spot="后来放进来" data-keep class="yellow">后来放进来</p>');
+    }, 1200);
+  },
+  // 要滚下来才露出的，还有网站拿单独一层铺底、内容另放一层压在上面的。
+  below: () => {
+    count();
+    const chart = drawing('<path d="M4 12h12V6h12v6h12V4h12v8h56" fill="none" stroke="#04246a" stroke-width="2"/><path d="M4 14h104" stroke="#ff6a00" stroke-width="2"/>', 112), lines = drawing('<path d="M2 2h108M2 8h108M2 14h108" stroke="#111" stroke-width="2"/>', 112);
+    const under = (color, html, tall) => `<div class="scene" style="height:${tall}px"><div style="background:${color}"></div>${html}</div>`;
+    add(`<div style="height:900px;grid-column:1/-1"></div><img data-spot="滚下来的图表" data-keep src="${chart}" style="grid-column:1/-1;height:100px"><img data-spot="滚下来的线条图" src="${lines}" style="grid-column:1/-1;height:110px">
+      <div class="scene"><img src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="object-fit:cover"><b data-spot="照片下沿的字" data-keep style="top:70px;height:28px">照片下沿的字</b></div>
+      ${under('#0a2f6e', '<svg data-spot="深蓝垫层上的白标志" viewBox="0 0 300 40" style="height:40px"><path d="M5 9h280M5 20h280M5 31h280" stroke="#fff" stroke-width="6"/></svg>', 90)}
+      ${under('#ffc107', '<b data-spot="黄色垫层上的字" data-keep style="top:50px;height:28px">黄色垫层上的字</b>', 90)}
+      <div style="grid-column:1/-1;height:40px;overflow:hidden"><img src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="width:100%;height:260px;object-fit:cover"></div><p data-spot="照片裁掉的地方的字">照片裁掉的地方的字</p>
+      <div style="background:#121212;padding:6px;grid-column:1/-1"><input data-spot="黑页头里的搜索框" value="黑页头里的搜索框" style="color:#333"></div>`);
+  },
+  // 图上另外压着字、横条的，也要滚下来才露出。/photo、/clear 是别的网站的图：一张不透明，一张几乎全透明，都读不到。
+  over: () => {
+    count();
+    const other = away.replace('/dark', ''), photo = (src, more = '') => `<img src="${src}" style="object-fit:cover;${more}">`, light = drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112), dark = drawing('<rect width="112" height="16" fill="#0a2f6e"/>', 112);
+    const scene = (html, tall = 84) => `<div class="scene" style="height:${tall}px">${html}</div>`, words = (name, more = '') => `<b data-spot="${name}" data-keep style="top:30px;height:28px;${more}">${name}</b>`, bars = '<i class="bar" style="background:#fff"></i>', band = 'grid-column:1/-1;height:32px;color:#fff', dash = '<i class="bar" style="background:#fff;width:20px"></i>';
+    add(`<div style="height:900px;grid-column:1/-1"></div>
+      ${scene(photo(other + '/photo') + words('别站照片上的字'))}${scene(photo(other + '/clear') + words('别站透明图上的字'))}${scene(photo(light, 'pointer-events:none') + words('点不到的照片上的字'))}
+      ${scene(photo(dark) + `<b data-spot="深色照片上的白横条" style="top:30px;height:28px">${bars}${bars}</b>`)}
+      ${scene(`<img src="${pair}" style="width:100%;height:90px">` + words('图表上盖着的字', 'top:0;width:40%;padding:3px 0'))}
+      <div data-spot="深蓝底加别站花纹" style="${band};background:#0a2f6e url('${other}/clear')">${dash}深蓝底加别站花纹</div><div style="grid-column:1/-1;background:#0a2f6e"><div data-spot="深蓝块里的别站花纹" style="${band};background:url('${other}/clear')">${dash}深蓝块里的别站花纹</div></div>
+      ${scene(photo(other + '/clear', 'background:#0a2f6e') + '<b data-spot="自带深底的别站图" style="top:6px;height:28px;color:#fff">自带深底的别站图</b>', 40)}
+      <div style="position:fixed;inset:0;pointer-events:none;background:url('${other}/clear')"></div><p data-spot="别站水印下面的字">别站水印下面的字</p>`);
+  },
+  // 铺满一屏、垫在所有内容最底下的：照片上的字跟着照片保持原样；动画画布不算底，整页照样是深的。
+  behind: () => { document.body.insertAdjacentHTML('afterbegin', `<img src="${drawing('<rect width="112" height="16" fill="#cfe3f5"/>', 112)}" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1">`); add('<p data-spot="最底下垫着照片" data-keep>最底下垫着照片</p>'); },
+  drifting: () => { document.body.insertAdjacentHTML('afterbegin', '<div><canvas style="position:fixed;inset:0;width:100%;height:100%;z-index:-1">画布</canvas></div>'); add('<p data-spot="最底下是动画">最底下是动画</p>'); },
+  // 铺满一屏的画布里是内容（在线表格、脑图），过一会儿才画上去：垫白底看得清，浮在上面的字跟着；旁边的工具栏照样是深的。
+  // 画着字的那张鼠标点不到，上面还盖着一张画选中框的：白底只能垫在最底下那张，垫错了字就被盖住。
+  board: () => {
+    add('<p data-spot="表格的工具栏">表格的工具栏</p>');
+    const canvas = more => `<canvas style="position:absolute;width:100%;height:100%;${more}"></canvas>`;
+    document.body.insertAdjacentHTML('beforeend', `<div><div style="position:fixed;inset:90px 0 0">${canvas('pointer-events:none')}${canvas('')}<b data-spot="表格上浮着的字" data-keep style="position:absolute;top:40px;left:12px;width:300px">表格上浮着的字</b><u data-spot="整屏的表格" data-keep style="position:absolute;top:120px;pointer-events:none"></u></div></div>`);
+    const [words, chosen] = Array.from(document.querySelectorAll('canvas'), one => { one.width = one.clientWidth; one.height = one.clientHeight; return one.getContext('2d'); });
+    chosen.lineWidth = 3; chosen.strokeStyle = '#123'; chosen.strokeRect(20, 300, 300, 120);
+    setTimeout(() => { words.fillStyle = '#222'; words.font = '16px sans-serif'; for (let y = 140; y < 900; y += 30) words.fillText('提单号　船名航次　起运港　目的港', 20, y); }, 1500);
+  },
+  // 透明的小框：盖在照片、视频上的（弹幕、特效、弹窗）要看得穿；单独画着图表、写着字的要看得清。
+  sheet: () => {
+    spots.style.gridTemplateColumns = '1fr 1fr';
+    add(cell('别站弹幕', photo + frame(away + '?ink')) + cell('同站弹幕', photo + frame('/dark?ink')) + cell('别站特效', photo + frame(away + '?effect')) + cell('同站特效', photo + frame('/dark?effect'))
+      + cell('黄块里的别站字', photo + frame(away + '?words'), 'background:#ffc107') + cell('黄块里的同站弹幕', photo + frame('/dark?ink'), 'background:#ffc107') + cell('底是透明图的小框', photo + frame(away + '?art'))
+      + cell('后来才放视频的小框', frame('/dark?ink')) + cell('后来才放视频的画布', '<canvas width="220" height="84"></canvas>')
+      + plain('别站图表', frame(away + '?ink')) + plain('同站图表', frame('/dark?ink')) + plain('黄块里单独的小框', frame(away + '?words'), 'background:#ffc107'));
+    scribble(spots.querySelector('canvas'));
+    setTimeout(() => { for (const name of ['后来才放视频的小框', '后来才放视频的画布']) spots.querySelector(`[data-spot="${name}"]`).insertAdjacentHTML('afterbegin', `<video poster="${green}" style="object-fit:fill;pointer-events:none"></video>`); window.placed = 1; }, 2500);
+  },
+  // 别站小框自己里面的画布：压在视频上、鼠标点不到的；先空着、过一会儿才拿去画立体的；小框里再套小框的；画了别站照片、读不到的；先写字后来换成照片的；鼠标停在上面、多画了一条亮的（在露出来的下面，量的只是字）。
+  stack: () => {
+    spots.style.gridTemplateColumns = '1fr 1fr';
+    add(cell('别站视频上的画布', frame(away + '?player')) + cell('别站后来才用的画布', frame(away + '?idle')) + plain('别站小框里的小框', frame(away + '?wrap')) + cell('别站画着照片的画布', frame(away + '?print')) + cell('别站先写字后放照片的画布', frame(away + '?swap')) + plain('别站鼠标停在上面的画布', frame(away + '?touch')));
+  },
+  // 网站自己就是深色的（等黄块标过了才切过去）：默认字色跟着网站走，不能被带成黑的；标记要撤干净。
+  own: () => { document.querySelector('style').sheet.cssRules[0].style.color = ''; const wait = setInterval(() => { if (!document.querySelector('[data-tower-tone]') && performance.now() < 4000) return; clearInterval(wait); document.documentElement.style.colorScheme = 'dark'; document.body.style.background = '#101214'; }, 50); add('<p data-spot="自己的深色">自己的深色</p><p data-spot="自己的黄块" data-keep class="yellow" style="color:#141414">自己的黄块</p>'); },
+  // 网站没写字色的：有色块里还是默认的黑字。加 &old 是没有 doctype 的老式网页，表格的字色另算。
+  plain: () => {
+    document.querySelector('style').sheet.cssRules[0].style.color = '';
+    add('<p data-spot="没写字色">没写字色</p><p data-spot="没写字色的黄块" data-keep class="yellow">没写字色的黄块</p><table data-spot="没写字色的表格"><tr><td>没写字色的表格</table><table data-spot="黄底的表格" data-keep class="yellow"><tr><td>黄底的表格</table>');
+  },
+  inside: () => { document.body.style.cssText = 'padding:0 8px;background:none'; document.body.textContent = '透明框架里的深色字'; },
+  tinted: () => { document.body.style.cssText = 'padding:0 8px;background:#ffc107'; document.body.textContent = '框架里的黄底深字'; },
+  // 上面盖着的那几种小框：平面画布里的深色字、立体画布、只有字、底是透明的图。
+  ink: () => {
+    document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<canvas width="220" height="84" style="${inset}"></canvas>`;
+    scribble(document.querySelector('canvas'));
+  },
+  player: () => {
+    document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<video poster="${green}" style="${inset};object-fit:fill"></video><canvas width="220" height="84" style="${inset};pointer-events:none"></canvas>`;
+    scribble(document.querySelector('canvas'));
+  },
+  idle: () => {
+    document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<canvas width="220" height="84" style="${inset}"></canvas>`.repeat(2);
+    const [below, above] = document.querySelectorAll('canvas'); scribble(below);
+    setTimeout(() => { const pen = above.getContext('webgl'); pen.clearColor(47 / 255, 163 / 255, 107 / 255, 1); pen.clear(pen.COLOR_BUFFER_BIT); }, 3500);
+  },
+  print: () => {
+    document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<canvas width="220" height="84" style="${inset}"></canvas>`;
+    const image = new Image; image.onload = () => document.querySelector('canvas').getContext('2d').drawImage(image, 0, 0, 220, 84); image.src = `http://127.0.0.1:${location.port}/gray.svg`;
+  },
+  swap: () => { pages.ink(); setTimeout(() => { const pen = document.querySelector('canvas').getContext('2d'); pen.fillStyle = '#909090'; pen.fillRect(0, 0, 220, 84); }, 2500); },
+  touch: () => {
+    document.body.style.cssText = 'padding:0;background:none;overflow:hidden'; document.body.innerHTML = '<canvas width="220" height="126" style="position:absolute;top:0;left:0;width:100%;height:150%"></canvas>';
+    const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d'); scribble(canvas);
+    setTimeout(() => { pen.fillStyle = '#ffe58f'; pen.fillRect(0, 90, 220, 36); canvas.dispatchEvent(new MouseEvent('mouseover', {bubbles: true})); }, 2500);
+  },
+  wrap: () => { document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<iframe src="/dark?ink" style="${inset}"></iframe>`; },
+  effect: () => {
+    document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = '<div style="position:absolute;inset:0"><canvas style="width:100%;height:60%"></canvas></div>';
+    const canvas = document.querySelector('canvas'), pen = canvas.getContext('webgl');
+    const draw = () => { pen.enable(pen.SCISSOR_TEST); pen.scissor(0, 0, 999, 999); pen.clearColor(0, 0, 0, 0); pen.clear(pen.COLOR_BUFFER_BIT); pen.scissor(10, 10, 150, 20); pen.clearColor(.1, .1, .1, 1); pen.clear(pen.COLOR_BUFFER_BIT); requestAnimationFrame(draw); };
+    draw();
+  },
+  words: () => { document.body.style.cssText = 'padding:0 8px;background:none;color:#fff'; document.body.textContent = '透明小框里的白字'; },
+  art: () => { document.body.style.cssText = `padding:0 8px;background:url('${drawing('<rect width="112" height="3" fill="#04246a"/>', 112)}') 0 0/cover`; document.body.textContent = '弹窗里的字'; },
+  nest: () => { document.body.style.cssText = 'padding:0;background:none'; document.body.innerHTML = `<iframe src="http://127.0.0.1:${location.port}/dark?inside" style="border:0;height:28px;width:100%"></iframe>`; },
+  // 位置每帧都在变、颜色不变：数一下为它看了几次颜色。横条带着网站的过渡动画，标好以后不能来回跳。
+  moving: () => {
+    add('<p data-spot="一直在动">一直在动</p><p data-spot="带过渡的横条"><i class="bar"></i></p>');
+    count();
+    const move = now => { window.moves++; spots.firstChild.style.transform = `translateX(${now / 20 % 50}px)`; requestAnimationFrame(move); };
+    requestAnimationFrame(move);
+  },
+};
+define('x-open', 'open', '<style>div{background:#fff;height:22px}</style><div><slot></slot></div>');
+define('x-shut', 'closed', '<style>div{background:#fff;height:22px}</style><div><slot></slot></div>');
+define('x-gray', 'open', '<style>div{background:#ccc;height:22px}</style><div><slot></slot></div>');
+pages[kind]();
+</script></html>

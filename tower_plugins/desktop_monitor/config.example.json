@@ -1,0 +1,10 @@
+{
+  "telegram_chat": "tower-board",
+  "telegram_thread": 4,
+  "ocr_enabled": false,
+  "block": {
+    "wechat": {"conversations": ["不监控的群"], "keywords": []},
+    "feishu": {"conversations": ["不监控的群"], "keywords": []}
+  },
+  "ocr_regions": {"notifications-0": [1400, 0, 500, 280]}
+}

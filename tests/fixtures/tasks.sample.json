@@ -1,0 +1,32 @@
+{
+  "next_id": 8,
+  "tasks": [
+    {"id": 1, "title": "乙方 v2.1 (庚方) - 回填", "space": "w2M", "pane": "w2M:p1", "agent": "herdr-demo",
+     "session": "s1", "repo": "/Users/x/repo1", "report": "/Users/x/repo1/r.md",
+     "state": "awaiting", "awaiting": "字段映射对不对", "ask": "对/不对",
+     "brief": "正在核对乙方回填的字段映射", "advice": "", "kind": "code",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"},
+    {"id": 2, "title": "邮编方案", "space": "w2M", "pane": "w2M:p2", "agent": "herdr-zip",
+     "session": "s2", "repo": "/Users/x/repo2", "report": "/Users/x/repo2/r.md",
+     "state": "running", "awaiting": "", "ask": "",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"},
+    {"id": 3, "title": "天方报关单核对", "space": "w3", "pane": "w3:p1", "agent": "herdr-cust",
+     "session": "s3", "repo": "/Users/x/repo3", "report": "/Users/x/repo3/r.md",
+     "state": "awaiting", "awaiting": "口岸选哪个", "ask": "口岸代码",
+     "brief": "核对报关单口岸字段", "advice": "选宁波，风险最低", "kind": "commit",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"},
+    {"id": 4, "title": "日报归档", "space": "hub", "pane": "hub:p1", "agent": "herdr-hub",
+     "session": "s4", "repo": "/Users/x/repo4", "report": "/Users/x/repo4/r.md",
+     "state": "done", "awaiting": "", "ask": "",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"},
+    {"id": 6, "title": "旧任务清理", "space": "hub", "pane": "hub:p2", "agent": "herdr-old",
+     "session": "s5", "repo": "/Users/x/repo5", "report": "/Users/x/repo5/r.md",
+     "state": "closed", "awaiting": "", "ask": "",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"},
+    {"id": 7, "title": "庚方排班", "space": "w34", "pane": "w34:p3", "agent": "herdr-sched",
+     "session": "s6", "repo": "/Users/x/repo6", "report": "/Users/x/repo6/r.md",
+     "state": "awaiting", "awaiting": "", "ask": "确认时间",
+     "brief": "", "advice": "按上次排班顺延一周",
+     "created": "2026-09-07T10:00", "updated": "2026-09-07T10:00"}
+  ]
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tower.ipad-mirror</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>__REPO__/skills/central-hub/scripts/mirror_server.py</string>
+        <string>--port</string>
+        <string>8792</string>
+        <string>--bind</string>
+        <string>127.0.0.1</string>
+    </array>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>MallocLargeCache</key>
+        <string>0</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__REPO__/.local/ipad-mirror.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/.local/ipad-mirror.log</string>
+</dict>
+</plist>

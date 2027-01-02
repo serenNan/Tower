@@ -1,0 +1,14 @@
+{"timestamp":"2026-09-13T01:00:00.000Z","type":"session_meta","payload":{"id":"thread-1","cwd":"/Users/x/proj","cli_version":"0.153.4"}}
+{"timestamp":"2026-09-13T01:00:01.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"T1","model_context_window":200000}}
+{"timestamp":"2026-09-13T01:00:01.500Z","type":"turn_context","payload":{"turn_id":"T1","cwd":"/Users/x/proj","model":"gpt-6-astra","effort":"medium"}}
+{"timestamp":"2026-09-13T01:00:02.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>foo</environment_context>"}]}}
+{"timestamp":"2026-09-13T01:00:02.500Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"查下进度"}]}}
+{"timestamp":"2026-09-13T01:00:03.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"正在查"}],"phase":"commentary"}}
+{"timestamp":"2026-09-13T01:00:04.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":999999},"last_token_usage":{"input_tokens":40000,"total_tokens":62000},"model_context_window":200000},"rate_limits":{"primary":{"used_percent":10.0,"window_minutes":10080}}}}
+{"timestamp":"2026-09-13T01:00:05.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"T1","last_agent_message":"第一轮完成"}}
+{"timestamp":"2026-09-13T01:01:00.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"T2","model_context_window":258400}}
+{"timestamp":"2026-09-13T01:01:00.500Z","type":"turn_context","payload":{"turn_id":"T2","cwd":"/Users/x/proj","model":"gpt-6-astra","effort":"medium"}}
+{"timestamp":"2026-09-13T01:01:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"[TG #8] 查下进度"}]}}
+{"timestamp":"2026-09-13T01:01:02.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"查到了，已经修好"}],"phase":"commentary"}}
+{"timestamp":"2026-09-13T01:01:03.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":999999},"last_token_usage":{"input_tokens":100000,"total_tokens":120600},"model_context_window":258400},"rate_limits":{"primary":{"used_percent":15.0,"window_minutes":10080}}}}
+{"timestamp":"2026-09-13T01:01:04.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"T2","last_agent_message":"查到了，已经修好"}}

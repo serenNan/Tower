@@ -1,0 +1,14 @@
+{
+  "id": "ai_opencode",
+  "name": "OpenCode",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "bot",
+  "category": "chat",
+  "description": "接入 OpenCode：看对话、回答提问、新建会话",
+  "permissions": [
+    "只读本机 OpenCode 的会话数据库和模型清单",
+    "你在网页上新建会话、点选项时，替你操作 OpenCode 的终端窗格"
+  ],
+  "ai": {"key": "opencode", "module": "tool", "scheme": "opencode:"}
+}

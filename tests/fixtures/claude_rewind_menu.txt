@@ -1,0 +1,10 @@
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Rewind
+   Restore the code and/or conversation to the point before…
+     ↑ 1 more
+     请用 Bash 工具运行 sleep 40，然后说完成。
+     No code changes
+     请不用工具，直接写一篇一万字的长篇小说，一口气写完。
+     No code changes
+   ❯ (current)
+   Enter to continue · Esc to cancel

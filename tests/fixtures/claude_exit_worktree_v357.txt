@@ -1,0 +1,8 @@
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Exiting worktree session
+  You have 1 uncommitted file. These will be lost if you remove the worktree.
+
+  ❯ 1. Keep worktree    Stays at /private/tmp/claude-501/s/420679600047/scratchpad/rw/g/.claude/worktrees/t1
+    2. Remove worktree  All changes and commits will be lost.
+
+  enter to confirm · esc to cancel

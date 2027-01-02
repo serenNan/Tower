@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "note": "配置项清单。加新 MCP / hook / 扩展只往这里加一项，安装代码不用改。字符串里的 {repo} {python} {script} 安装时换成本机实际值。",
+  "items": [
+    {
+      "id": "tower",
+      "kind": "mcp",
+      "title": "会话工具（消息 + 待办 + 任务）",
+      "why": "一个进程给出三组工具：todo_write 写 .local/todos/、task_* 写 .local/goals/（看板会话页读同一份文件），send_message 等跨会话消息与父子登记。",
+      "marker": "tower_app.tower_mcp",
+      "server": {
+        "name": "tower",
+        "command": "{python}",
+        "args": [
+          "-c",
+          "import sys; sys.path.insert(0, '{repo}'); from tower_app.tower_mcp import main; raise SystemExit(main())"
+        ],
+        "env": {
+          "HERDR_PANE_ID": "${HERDR_PANE_ID}",
+          "TOWER_AGENT_MESSAGES_DB": "{repo}/.local/agent-messages.sqlite3"
+        },
+        "description": "Tower 会话工具（消息、待办、任务）"
+      },
+      "per_host": {
+        "claude": {
+          "type": "mcp-json",
+          "file": "~/.claude.json",
+          "path": [
+            "mcpServers"
+          ],
+          "style": "claude"
+        },
+        "codex": {
+          "type": "mcp-cli",
+          "file": "~/.codex/config.toml",
+          "table": "mcp_servers",
+          "toml_keys": {
+            "env_vars": "[\"HERDR_PANE_ID\"]",
+            "default_tools_approval_mode": "\"approve\""
+          }
+        },
+        "pi": {
+          "type": "mcp-json",
+          "file": "~/.pi/agent/mcp.json",
+          "path": [
+            "mcpServers"
+          ],
+          "style": "pi"
+        },
+        "opencode": {
+          "type": "mcp-json",
+          "file": "~/.config/opencode/opencode.json",
+          "path": [
+            "mcp"
+          ],
+          "style": "opencode"
+        },
+        "agy": {
+          "type": "mcp-json",
+          "file": "~/.gemini/config/mcp_config.json",
+          "path": [
+            "mcpServers"
+          ],
+          "style": "agy"
+        }
+      }
+    },
+    {
+      "id": "todo-nudge",
+      "kind": "hook",
+      "title": "多步活没列待办时提醒一次",
+      "why": "一轮里第 3 次工具调用后还没调过 todo_write，就在工具结果后附一句提醒；每轮最多一次，不挡停。",
+      "requires": [
+        "tower"
+      ],
+      "marker": "todo_nudge.py",
+      "script": "skills/central-hub/scripts/todo_nudge.py",
+      "per_host": {
+        "claude": {
+          "type": "hooks-json",
+          "file": "~/.claude/settings.json",
+          "key": "hooks",
+          "entries": [
+            {
+              "event": "PostToolUse",
+              "matcher": "*",
+              "args": [
+                "--host",
+                "claude",
+                "--event",
+                "tool"
+              ]
+            },
+            {
+              "event": "UserPromptSubmit",
+              "args": [
+                "--host",
+                "claude",
+                "--event",
+                "prompt"
+              ]
+            }
+          ]
+        },
+        "codex": {
+          "type": "hooks-json",
+          "file": "~/.codex/hooks.json",
+          "key": "hooks",
+          "trust_file": "~/.codex/config.toml",
+          "entries": [
+            {
+              "event": "PostToolUse",
+              "args": [
+                "--host",
+                "codex",
+                "--event",
+                "tool"
+              ]
+            },
+            {
+              "event": "UserPromptSubmit",
+              "args": [
+                "--host",
+                "codex",
+                "--event",
+                "prompt"
+              ]
+            }
+          ]
+        },
+        "pi": {
+          "type": "extension",
+          "source": "skills/central-hub/pi-extension/todo-nudge.ts",
+          "dir": "~/.pi/agent/extensions"
+        }
+      }
+    },
+    {
+      "id": "tower-board",
+      "kind": "hook",
+      "title": "一轮结束交给看板",
+      "why": "agy 每轮结束（Stop）把最后一条助手文本写进看板「在等你」并通知组长；Claude/pi 各有自己的入口，这项只装 agy。",
+      "marker": "board_status.py",
+      "script": "skills/central-hub/scripts/board_status.py",
+      "per_host": {
+        "agy": {
+          "type": "hooks-agy",
+          "file": "~/.gemini/config/hooks.json",
+          "group": "tower-board",
+          "timeout": 10,
+          "entries": [
+            {
+              "event": "SessionStart",
+              "args": [
+                "--agy-session"
+              ]
+            },
+            {
+              "event": "Stop",
+              "args": [
+                "--from-agy"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "workspace-turn-capture",
+      "kind": "hook",
+      "title": "独立工作树的轮次改动",
+      "why": "在提交提示和结束轮次时比较工作树，在回复下显示脚本修改。",
+      "marker": "capture_workspace_turn.py",
+      "script": "tools/capture_workspace_turn.py",
+      "per_host": {
+        "codex": {
+          "type": "hooks-json",
+          "file": "~/.codex/hooks.json",
+          "key": "hooks",
+          "entries": [
+            {
+              "event": "UserPromptSubmit",
+              "args": [
+                "start"
+              ]
+            },
+            {
+              "event": "Stop",
+              "args": [
+                "stop"
+              ]
+            }
+          ],
+          "trust_file": "~/.codex/config.toml"
+        },
+        "claude": {
+          "type": "hooks-json",
+          "file": "~/.claude/settings.json",
+          "key": "hooks",
+          "entries": [
+            {
+              "event": "UserPromptSubmit",
+              "args": [
+                "start"
+              ]
+            },
+            {
+              "event": "Stop",
+              "args": [
+                "stop"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

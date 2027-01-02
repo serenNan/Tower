@@ -1,0 +1,24 @@
+{
+  "name": "Tivano",
+  "author": "Tower",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "description": "雾蓝山景、柔和玻璃层与轻代码排版",
+  "background": true,
+  "base": "aura",
+  "order": 30,
+  "preview": {
+    "light": [
+      "#edf4f8",
+      "#19252b",
+      "#477d9f"
+    ],
+    "dark": [
+      "#1e1e20",
+      "#ececee",
+      "#647f93"
+    ]
+  }
+}

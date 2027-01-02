@@ -1,0 +1,24 @@
+{
+  "name": "星空",
+  "author": "Tower",
+  "modes": [
+    "dark"
+  ],
+  "description": "深邃静态夜空与星云山脊",
+  "note": "星空背景仅在深色外观下显示",
+  "background": "dark",
+  "base": "aura",
+  "order": 20,
+  "preview": {
+    "light": [
+      "#ffffff",
+      "#0d0d0d",
+      "#2f6fe4"
+    ],
+    "dark": [
+      "#0a1026",
+      "#ecf0fa",
+      "#74abe2"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "ai_codex",
+  "name": "Codex",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "terminal",
+  "category": "chat",
+  "description": "接入 Codex：看对话、切模型、回退、审批、新建会话",
+  "permissions": [
+    "只读本机 Codex 的会话记录与桌面端线程状态",
+    "你在网页上发消息、新建会话、切模型、回退或审批时，替你操作它的终端窗格或桌面线程",
+    "提供 Codex 完成守望与空闲窗格清理脚本"
+  ],
+  "provides": {
+    "chat.js": "ui:chat_js",
+    "warm.caches": "records:warm_caches"
+  },
+  "ai": {"key": "codex", "module": "tool", "plain_send": false}
+}

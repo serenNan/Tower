@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 已停用：改用 skills/central-hub/scripts/park_start.py --idle，本文件不再安装。 -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tower.auto-park</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>__REPO__/skills/central-hub/scripts/auto_park.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Minute</key><integer>17</integer>
+    </dict>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key><string>__HOME__</string>
+        <key>HERDR_ENV</key><string>1</string>
+        <key>HERDR_SOCKET_PATH</key><string>__HOME__/.config/herdr/herdr.sock</string>
+        <key>PYTHONDONTWRITEBYTECODE</key><string>1</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__REPO__/.local/auto-park.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/.local/auto-park.err</string>
+</dict>
+</plist>

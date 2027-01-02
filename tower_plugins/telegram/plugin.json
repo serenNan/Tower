@@ -1,0 +1,17 @@
+{
+  "id": "telegram",
+  "name": "Telegram",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "send-horizontal",
+  "category": "notify",
+  "description": "把会话进展发到 Telegram，也能在那边回复",
+  "permissions": [
+    "读取 ~/.claude/channels/telegram/.env 与 .local/tower.env 中的 Telegram 配置",
+    "向 Telegram Bot API 发送或更新话题与看板消息"
+  ],
+  "provides": {
+    "telegram.api": "hooks:api",
+    "telegram.chat": "hooks:chat"
+  }
+}

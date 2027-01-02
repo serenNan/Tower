@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "tower": {
+      "type": "local",
+      "command": [
+        "/opt/homebrew/bin/python3",
+        "-c",
+        "import sys; sys.path.insert(0, '{env:HOME}/Projects/Tower'); from tower_app.tower_mcp import main; raise SystemExit(main())"
+      ],
+      "environment": {
+        "TOWER_AGENT_MESSAGES_DB": "{env:HOME}/Projects/Tower/.local/agent-messages.sqlite3"
+      },
+      "enabled": true
+    }
+  }
+}

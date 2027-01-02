@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>补料测试页</title>
+<style>body{font:14px sans-serif;margin:16px;max-width:900px} label{display:block;margin:6px 0} .pop{position:absolute;background:#fff;border:1px solid #888;z-index:9}
+.pop div{padding:4px 12px} #menu ul{display:none} #menu:hover ul{display:block} .cover{position:relative;width:120px;height:30px} .cover i{position:absolute;inset:0;background:#ccc}
+#inner{height:80px;overflow:auto;border:1px solid #999} #far{margin-top:1400px}
+.shell{position:relative;width:160px;height:30px;border:1px solid #888;margin:4px 0} .shell input{width:100%;opacity:.2;border:0} .shell span{position:absolute;inset:0;padding:5px}</style>
+<h1>补料测试页</h1><p id="status">未保存</p>
+<x-field label="收货人" key="consignee"></x-field>
+<x-field label="件数" key="pieces" type="number" closed></x-field>
+<x-field label="验证码" key="otp" closed></x-field>
+<x-field label="唛头" key="marks" twin></x-field>
+<x-combo label="包装类型" key="package"></x-combo>
+<x-combo label="目的港" key="port" plain></x-combo>
+<div class="shell" id="vue"><div><input role="combobox" readonly aria-label="贸易条款" aria-controls="vue-list" aria-expanded="false" autocomplete="off"></div><span>请选择</span></div>
+<div class="shell" id="ant"><input role="combobox" aria-label="付款方式" autocomplete="new-password"><span>月结</span></div>
+<div class="shell" id="plain"><span>请选择船东</span></div>
+<label>柜型<select id="size"><option>20GP</option><option>40GP</option><option>40HQ</option><option disabled>45HQ</option></select></label>
+<label>毛重<input id="weight" inputmode="decimal"></label>
+<label>开船日<input id="sail" type="date"></label>
+<label>备注<textarea id="memo"></textarea></label>
+<label>单号<input id="locked" value="TW-001" readonly></label>
+<label>停用项<input id="off" value="x" disabled></label>
+<label>登录密码<input id="secret" type="password" value="private-test"></label>
+<label>一次性口令<input id="plainotp" value="private-code"></label>
+<label><span style="display:none">验证码</span>隐藏标签<input value="private-hidden"></label>
+<span id="hint" hidden>密码</span><input aria-label="别名框" aria-labelledby="hint" value="private-alias">
+<label for="two">双标签</label><label for="two">校验码</label><input id="two" value="private-two">
+<p>箱封号<input id="near" value="SEAL9"></p><p>短信校验码<input value="private-near"></p>
+<label>顽固输入<input id="stubborn" value="原值"></label>
+<div id="rich" contenteditable="true" role="textbox" aria-label="富文本">旧内容</div>
+<label><input id="agree" type="checkbox">同意条款</label>
+<div class="cover"><button id="hidden-button">被挡按钮</button><i></i></div>
+<div id="menu"><button>更多</button><ul><li><a href="#hover" role="menuitem">悬停菜单项</a></li></ul></div>
+<p><button id="moving" style="position:relative">会动的按钮</button></p><button id="save">保存草稿</button><button id="confirm">弹确认框</button><button id="jump">脚本跳转</button>
+<a href="/second">第二页</a> <a href="/second" target="_blank">新标签页</a> <a href="/go">会跳转的链接</a> <a href="/file.bin">下载文件</a>
+<input type="file" aria-label="附件">
+<div id="inner"><p>内部顶部</p><p style="margin-top:400px">内部底部</p></div>
+<iframe src="/frame" width="200" height="40"></iframe>
+<p id="far">页面底部 <button id="bottom">底部按钮</button></p>
+<script>
+const state = STATE, css = document.querySelector('style').textContent;
+class Field extends HTMLElement { connectedCallback() {
+  const root = this.attachShadow({mode:this.hasAttribute('closed')?'closed':'open'}), key = this.getAttribute('key');
+  root.innerHTML = `<label>${this.getAttribute('label')}<input type="${this.getAttribute('type')||'text'}"></label>`;
+  const input = root.querySelector('input'); input.value = state[key] || ({otp:'private-code',pieces:'12',marks:'SM-34000'}[key] || '');
+  // 仿马士基组件：外面另放一个不显示的同名输入框，只为提交表单。它不是密码框，不能连累看得见的那个。
+  const twin = this.hasAttribute('twin') ? this.appendChild(document.createElement('input')) : {};
+  twin.name = key; twin.value = input.value;
+  input.oninput = event => { if (event.isTrusted) state[key] = twin.value = input.value; };
+}}
+class Combo extends HTMLElement { connectedCallback() {
+  const root = this.attachShadow({mode:'open'}), key = this.getAttribute('key'), plain = this.hasAttribute('plain');
+  root.innerHTML = `<label>${this.getAttribute('label')}<input ${plain?'':'role="combobox" aria-expanded="false"'}></label>`;
+  const input = root.querySelector('input'); input.value = state[key] || '';
+  const all = plain ? ['NINGBO','NINGBO BEILUN','SHANGHAI','LOS ANGELES'] : ['CARTON','CARTON BOX','PALLET','WOODEN CASE','BAG'];
+  let pop, timer;
+  const close = () => { pop?.remove(); pop = null; };
+  input.oninput = () => { close(); clearTimeout(timer); if (!input.value) return; timer = setTimeout(() => {
+    const hits = all.filter(name => name.includes(input.value.toUpperCase()));
+    pop = document.createElement('div'); pop.className = 'pop'; if (!plain) pop.setAttribute('role','listbox');
+    const box = input.getBoundingClientRect(); pop.style.left = box.left+'px'; pop.style.top = box.bottom+scrollY+'px';
+    for (const name of hits) { const row = document.createElement('div'); row.textContent = name; if (!plain) row.setAttribute('role','option');
+      row.onmousedown = event => { event.preventDefault(); input.value = state[key] = name; close(); }; pop.append(row); }
+    document.body.append(pop); }, 300); };
+  input.onblur = () => { close(); if (!all.includes(input.value)) input.value = state[key] || ''; };
+}}
+customElements.define('x-field', Field); customElements.define('x-combo', Combo);
+const at = id => document.getElementById(id);
+// 仿组件库下拉：占位文字盖住输入框，点外壳展开，再点收起。
+for (const [id, names] of [['vue',['FOB','CIF','DDP']],['ant',['月结','现付','到付']],['plain',['船东甲','船东乙']]]) {
+  const shell = at(id), text = shell.querySelector('span'), input = shell.querySelector('input'); let pop;
+  if (state[id]) text.textContent = state[id];
+  shell.onclick = () => { input?.focus(); if (pop) { pop.remove(); pop = null; return; }
+    pop = document.createElement('div'); pop.className = 'pop'; if (id === 'vue') { pop.id = 'vue-list'; pop.setAttribute('role','listbox'); }
+    // ant 的做法：读屏用的选项是没有高度的副本，看得见的那份不带角色。
+    if (id === 'ant') pop.innerHTML = '<div role="listbox" style="height:0;padding:0;overflow:hidden">' + names.map(name => `<div role="option" aria-label="${name}" style="padding:0"></div>`).join('') + '</div>';
+    pop.style.top = shell.getBoundingClientRect().bottom+scrollY+'px';
+    for (const name of names) { const row = document.createElement('div'); row.textContent = name; if (id === 'vue') row.setAttribute('role','option');
+      row.onclick = () => { text.textContent = state[id] = name; pop.remove(); pop = null; }; pop.append(row); }
+    setTimeout(() => pop && document.body.append(pop), 200); };
+}
+for (const id of ['size','weight','sail','memo']) { if (state[id]) at(id).value = state[id]; at(id).addEventListener('change', () => state[id] = at(id).value); }
+at('weight').onblur = () => { const n = Number(at('weight').value.replace(/,/g,'')); if (n) at('weight').value = n.toLocaleString('en-US'); };
+at('stubborn').oninput = () => at('stubborn').value = '原值';
+at('save').onclick = async () => { at('status').textContent = '正在保存';
+  await fetch('/save', {method:'POST', body:JSON.stringify(state)}); at('status').textContent = '草稿已保存'; };
+at('confirm').onclick = () => { at('status').textContent = confirm('确定提交？') ? '已提交' : '已取消'; };
+addEventListener('beforeunload', event => { if (at('memo').value === '没保存') event.preventDefault(); });
+setInterval(() => at('moving').style.left = (Date.now() / 10 % 60) + 'px', 16);
+// 带 ?export 时像「导出」：先下一个要两秒的文件，下到一半跳去一个回得慢的网页。
+at('jump').onclick = () => { const saving = location.search === '?export'; if (saving) location.href = '/trickle'; setTimeout(() => location.href = saving ? '/late' : '/second?token=abc123&page=2', saving ? 1000 : 60); };
+at('hidden-button').onclick = () => at('status').textContent = '误点';
+at('bottom').onclick = () => at('status').textContent = '点到底部';
+at('menu').querySelector('a').onclick = event => { event.preventDefault(); at('status').textContent = '点到菜单'; };
+</script></html>

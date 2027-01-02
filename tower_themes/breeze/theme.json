@@ -1,0 +1,22 @@
+{
+  "name": "Breeze",
+  "author": "Tower",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "description": "清风浅绿中性配色",
+  "order": 40,
+  "preview": {
+    "light": [
+      "#ffffff",
+      "#19252b",
+      "#7ba58f"
+    ],
+    "dark": [
+      "#1e1e20",
+      "#f2f4f5",
+      "#7ba58f"
+    ]
+  }
+}

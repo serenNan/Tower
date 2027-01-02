@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>登录页</title>
+<style>body{font:14px sans-serif;margin:12px} p{margin:6px 0} input{width:240px;height:26px;border:0;font-size:16px}
+/* 密码和它的回显用同一种纯色，截图里不该出现 */
+#pass,#echo,#glued,#boxed{background:#f0f}</style>
+<h1 style="background:#ff8000">登录</h1>
+<!-- 网址带 step：先账号、下一步才出密码框；org：多一个公司框；code：多三个验证码框，后两个没有正式标签；tabs：账号框没写名字，上方页签以「验证码」结尾；
+     get：用网址提交，密码会出现在网址里；blank：同 get，结果开在新窗口并念出来；swap：打到第五个字光标就跳走；cut：密码框只收八个字。 -->
+<form method="post" action="/signin">
+<p id="orgline" hidden><label>公司<input name="org" autocomplete="organization"></label></p>
+<p id="codeline" hidden><label>短信验证码<input name="code"></label><span>图形验证码：</span><label><input name="near" type="tel"></label><span>请看图填写</span><input name="loginCaptcha"></p>
+<p id="tabline" hidden>扫码　验证码</p>
+<p id="userline"><label><span id="username">账号</span><input name="user" autocomplete="username"></label></p>
+<p id="passline"><label>密码<input id="pass" name="pass" type="password" autocomplete="current-password"></label></p>
+<p><label>备注<input name="note"></label></p>
+<p id="boxline" hidden><label>回显框<input id="boxed"></label></p>
+<button type="button" id="eye">显示密码</button> <button type="button" id="say">念出来</button> <button type="button" id="pop">弹出来</button>
+<button type="submit" id="go">进入系统</button></form>
+<p id="echo"></p><p id="glued"></p>
+<script>
+const at = id => document.getElementById(id), mode = location.search.slice(1), form = document.forms[0], pass = at('pass');
+at('orgline').hidden = mode !== 'org';
+at('codeline').hidden = mode !== 'code';
+at('passline').hidden = mode === 'step';
+if (mode === 'tabs') { at('tabline').hidden = false; at('username').remove(); }
+if (mode === 'get' || mode === 'blank') { form.method = 'get'; form.action = '/second'; pass.name = 'x'; }
+if (mode === 'blank') { form.action = '/echo'; form.target = '_blank'; }
+if (mode === 'swap') pass.oninput = () => { if (pass.value.length === 5) form.note.focus(); };
+if (mode === 'cut') pass.maxLength = 8;
+form.onsubmit = event => { if (at('passline').hidden) { event.preventDefault(); at('userline').hidden = true; at('passline').hidden = false; } };
+at('eye').onclick = () => pass.type = 'text';
+// 这个框不收别人填的，总把密码放回去。
+const box = () => { at('boxline').hidden = false; at('boxed').value = '?p=' + pass.value; };
+at('boxed').oninput = box;
+at('say').onclick = () => { box(); console.log('密码 ' + pass.value); at('echo').textContent = '您的密码是 ' + pass.value + ' 请记好'; at('glued').textContent = 'Password' + pass.value.toUpperCase(); document.title = '密码 ' + pass.value; };
+at('pop').onclick = () => alert('密码 ' + pass.value + ' 不对');
+</script></html>

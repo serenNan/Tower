@@ -1,0 +1,27 @@
+{
+  "id": "live_progress",
+  "name": "实时进度",
+  "version": "1.0.0",
+  "api": 1,
+  "icon": "activity",
+  "category": "tasks",
+  "description": "用小模型实时列出会话正在做哪几步",
+  "permissions": [
+    "读写 .local/todos/ 下的实时进度清单文件",
+    "轮末钩子按配置调用核心小模型设置更新实时步骤",
+    "向 MCP 注册 todo_write / todo_read 工具"
+  ],
+  "provides": {
+    "progress.card": "hooks:card",
+    "progress.load": "hooks:load",
+    "progress.stamp": "hooks:stamp",
+    "progress.turn": "hooks:turn",
+    "progress.replay": "hooks:replay",
+    "progress.item": "hooks:item",
+    "progress.owner_panes": "hooks:owner_panes",
+    "progress.kick": "hooks:kick",
+    "progress.writer_mode": "hooks:writer_mode",
+    "progress.mcp_instructions": "hooks:mcp_instructions",
+    "progress.mcp_register": "hooks:mcp_register"
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>组件</title>
+<style>
+  .switch{display:inline-flex;position:relative;height:24px;align-items:center}
+  .switch input{position:absolute;width:0;height:0;opacity:0;margin:0}
+  .switch span{width:40px;height:20px;border-radius:10px;background:#bbb}
+  .switch.on span{background:#48f}
+  #days{display:none;position:absolute;z-index:20;left:8px;width:260px;height:160px;background:#eee}
+  #days.open{display:block}
+</style>
+<label for=auto>自动续舱</label>
+<div class="switch on"><input id=auto type=checkbox role=switch aria-checked=true aria-label="自动续舱开关"><span></span></div>
+<p>建议港口 <input aria-label="建议港口" list=ports><datalist id=ports><option value="CNSHA">上海 Shanghai</option><option value="CNNGB">宁波 Ningbo</option></datalist></p>
+<table><tr><th></th><th>提单</th><th>状态</th><th></th></tr>
+  <tr><td><input type=checkbox aria-label="Select row"></td><td>BL1001</td><td>待确认</td><td><button>编辑</button></td></tr>
+  <tr><td><input type=checkbox aria-label="Select row"></td><td>BL1002</td><td>已放单</td><td><button>编辑</button></td></tr>
+</table>
+<p><button id=open>选日期</button></p>
+<div id=days>十二月 1 2 3 4 5 6 7</div>
+<p><button id=send>提交订舱</button> <b id=done></b></p>
+<div style="height:1500px"></div>
+<p><input aria-label="页底备注"></p>
+<div style="height:1500px"></div>
+<script>
+  // 和常见组件库一样：外壳管开关，藏起来的原生控件不跟着变。
+  const native = document.querySelector('#auto'), box = native.parentElement;
+  box.addEventListener('click', event => {
+    if (event.target === native) return;
+    event.preventDefault();
+    const on = !box.classList.contains('on');
+    box.classList.toggle('on', on);
+    native.setAttribute('aria-checked', on);
+  });
+  const days = document.querySelector('#days');
+  document.querySelector('#open').onclick = event => { event.stopPropagation(); days.classList.add('open'); };
+  addEventListener('keydown', event => { if (event.key === 'Escape') days.classList.remove('open'); });
+  document.querySelector('#send').onclick = () => document.querySelector('#done').textContent = '已提交订舱';
+</script>
