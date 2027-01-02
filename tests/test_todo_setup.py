@@ -108,8 +108,12 @@ class McpTest(Base):
         code, out, err = self.run_cli("enable", "tower", "--host", "claude")
         self.assertEqual(code, 0, err)
         entry = self.read(".claude.json")["mcpServers"]["tower"]
-        self.assertEqual(entry["command"], "/usr/bin/python3")
-        self.assertIn("tower_app.tower_mcp", " ".join(entry["args"]))
+        proxy = REPO / "bin" / "tower-mcp-proxy"
+        if proxy.is_file() and os.access(proxy, os.X_OK):
+            self.assertEqual(entry["command"], str(proxy))
+        else:
+            self.assertEqual(entry["command"], "/usr/bin/python3")
+            self.assertIn("tower_app.tower_mcp", " ".join(entry["args"]))
         self.assertIn("other", self.read(".claude.json")["mcpServers"])  # 别人的条目不动
         snapshot = self.path(".claude.json").read_bytes()
         code, out, _ = self.run_cli("enable", "tower", "--host", "claude")
@@ -142,8 +146,8 @@ class McpTest(Base):
                          "someone-else")
         code, out, _ = self.run_cli("enable", "tower", "--host", "pi")
         self.assertEqual(code, 0)  # 同名别人的配置会被我们覆盖前先报「已改」，但 status 认的是 marker
-        self.assertIn("tower_app.tower_mcp",
-                      json.dumps(self.read(".pi/agent/mcp.json"), ensure_ascii=False))
+        raw = json.dumps(self.read(".pi/agent/mcp.json"), ensure_ascii=False)
+        self.assertTrue("tower_app.tower_mcp" in raw or "tower-mcp-proxy" in raw, raw)
 
     def test_opencode_uses_local_type_shape(self):
         self.write(".config/opencode/opencode.json", {"mcp": {}})
@@ -159,8 +163,35 @@ class McpTest(Base):
         self.assertEqual(code, 0, err)
         text = p.read_text(encoding="utf-8")
         self.assertIn("[mcp_servers.tower]", text)
-        self.assertIn("tower_app.tower_mcp", text)
+        self.assertTrue("tower_app.tower_mcp" in text or "tower-mcp-proxy" in text, text)
         self.assertIn("[notice]", text)
+
+    def test_prefers_compiled_go_proxy_and_falls_back_when_missing(self):
+        fake_repo = self.home / "fake-repo"
+        fake_repo.mkdir()
+        os.environ["TOWER_SETUP_REPO"] = str(fake_repo)
+        # 1. 没有 bin/tower-mcp-proxy 时回退 Python 入口
+        self.write(".claude.json", {"mcpServers": {}})
+        code, _, err = self.run_cli("enable", "tower", "--host", "claude")
+        self.assertEqual(code, 0, err)
+        entry = self.read(".claude.json")["mcpServers"]["tower"]
+        self.assertEqual(entry["command"], "/usr/bin/python3")
+        self.assertIn("tower_app.tower_mcp", " ".join(entry["args"]))
+        # 2. 有可执行 bin/tower-mcp-proxy 时优先用 Go 转发壳，且 list/disable 照常识别
+        proxy = fake_repo / "bin" / "tower-mcp-proxy"
+        proxy.parent.mkdir(parents=True, exist_ok=True)
+        proxy.write_text("#!/bin/sh\n", encoding="utf-8")
+        proxy.chmod(0o755)
+        code, _, err = self.run_cli("enable", "tower", "--host", "claude")
+        self.assertEqual(code, 0, err)
+        entry = self.read(".claude.json")["mcpServers"]["tower"]
+        self.assertEqual(entry["command"], str(proxy))
+        self.assertEqual(entry["args"], ["--repo", str(fake_repo), "--python", "/usr/bin/python3"])
+        code, out, _ = self.run_cli("list", "--json")
+        self.assertTrue(json.loads(out)["items"][0]["hosts"]["claude"]["installed"])
+        code, _, _ = self.run_cli("disable", "tower", "--host", "claude")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read(".claude.json")["mcpServers"], {})
 
 
 class HookTest(Base):

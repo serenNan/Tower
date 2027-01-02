@@ -8,8 +8,10 @@
       "title": "会话工具（消息 + 待办 + 任务）",
       "why": "一个进程给出三组工具：todo_write 写 .local/todos/、task_* 写 .local/goals/（看板会话页读同一份文件），send_message 等跨会话消息与父子登记。",
       "marker": "tower_app.tower_mcp",
+      "alt_markers": ["tower-mcp-proxy", "tower_app.mcp_proxy"],
       "server": {
         "name": "tower",
+        "proxy_bin": "{repo}/bin/tower-mcp-proxy",
         "command": "{python}",
         "args": [
           "-c",

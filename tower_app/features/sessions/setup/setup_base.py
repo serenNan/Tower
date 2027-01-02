@@ -30,11 +30,12 @@ def installed_hosts(hosts=None):
 
 
 def matches(entry, item):
-    """认领判据：条目里出现这一项的 marker（如 tower_app.todo_mcp）才算自己写的。"""
-    marker = item.get("marker") or ""
-    if not marker:
+    """认领判据：条目里出现这一项的 marker 或 alt_markers 才算自己写的。"""
+    markers = [m for m in [item.get("marker"), *(item.get("alt_markers") or ())] if m]
+    if not markers:
         return True
-    return marker in json.dumps(entry, ensure_ascii=False)
+    raw = json.dumps(entry, ensure_ascii=False)
+    return any(m in raw for m in markers)
 
 
 def command_of(item, entry_cfg, values):

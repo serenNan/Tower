@@ -206,12 +206,12 @@ def _parent_is_claude(pid=None):
     return bool(argv) and "claude" in os.path.basename(argv[0]).lstrip("-").lower()
 
 
-def session_of(session_id, pane_id=None, parent_pid=None):
+def session_of(session_id, pane_id=None, parent_pid=None, claude_sid=None):
     """显式 sid 优先，其次 claude 自报的会话 id，再次父进程自带 sid；都拿不到抛 ValueError（不写文件）。"""
     if session_id is not None:
         return resolve_session(session_id, None, None)
-    reported = os.environ.get(CLAUDE_SID)
-    if reported and SAFE_ID.match(reported) and _parent_is_claude():
+    reported = os.environ.get(CLAUDE_SID) if claude_sid is None else claude_sid
+    if reported and SAFE_ID.match(reported) and _parent_is_claude(parent_pid):
         return reported
     inherited = parent_session_id(parent_pid)
     if inherited:

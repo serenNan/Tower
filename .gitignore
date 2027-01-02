@@ -27,3 +27,6 @@ skills/central-hub/scripts/launch_tower_review.sh
 # 方案文档不公开：这里只是指向 .local/private/openspec 的链接（tools/public_guard.py link）；真目录照常显示，免得草稿藏着被删
 /openspec
 !/openspec/
+
+# 本机编译的共享 MCP 轻转发壳
+/bin/tower-mcp-proxy

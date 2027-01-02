@@ -1,5 +1,6 @@
 """MCP 条目：JSON 宿主直接改配置；Codex 走 TOML 文本最小编辑（只增删我方那一节）。"""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -15,16 +16,25 @@ def _agy_env(env):
     return {k: v for k, v in env.items() if not (isinstance(v, str) and PLACEHOLDER.search(v))}
 
 
+def _resolved_command(server, values):
+    """若配置了编译好的轻转发壳且本机可执行，优先用它省去每会话一份 Python 常驻内存。"""
+    proxy_bin = server.get("proxy_bin")
+    if proxy_bin and os.path.isfile(proxy_bin) and os.access(proxy_bin, os.X_OK):
+        return proxy_bin, ["--repo", values["repo"], "--python", values["python"]]
+    return server["command"], list(server.get("args", []))
+
+
 def entry_of(host, server, values):
     """按宿主格式造一条 MCP 条目。"""
     server = files.subst(server, values)
+    cmd, args = _resolved_command(server, values)
     if host == "opencode":
-        entry = {"type": "local", "command": [server["command"], *server.get("args", [])],
+        entry = {"type": "local", "command": [cmd, *args],
                  "enabled": True}
         if server.get("env"):
             entry["environment"] = dict(server["env"])
         return entry
-    entry = {"command": server["command"], "args": list(server.get("args", []))}
+    entry = {"command": cmd, "args": args}
     if server.get("env"):
         entry["env"] = dict(server["env"])
     if host in ("pi", "claude") and server.get("description"):

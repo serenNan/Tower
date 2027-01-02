@@ -162,7 +162,8 @@ def _check(action, ref, text, next_ref, url, x, y):
 
 def _caller(service):
     """-> (pane, 会话号)。自己在哪个 pane 由宿主进程说了算，会话号按名单取；两者要一一对应，对不上就拒绝。"""
-    pane = host_pane_id() or pane_env()
+    pane_fn = getattr(service, 'pane_fn', None)
+    pane = pane_fn() if callable(pane_fn) else (host_pane_id() or pane_env())
     rows = service.transport.roster() or []
     mine = [row for row in rows if row.get('pane') == pane]
     sid = mine[0].get('session_id') if pane and len(mine) == 1 else None
