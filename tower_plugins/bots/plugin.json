@@ -20,6 +20,7 @@
     "GET /bots/avatar": "web:avatar",
     "GET /bots/planet": "web:planet",
     "GET /bots/mentions": "web:mentions",
+    "POST /bots/call": "web:call",
     "GET /bots/launch": "web:launch_options",
     "POST /bots/launch": "web:start",
     "POST /bots/save": "web:save",

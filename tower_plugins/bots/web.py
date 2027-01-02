@@ -49,6 +49,20 @@ def mentions(ask):
     return _json_reply(mention.mentions_for(pane))
 
 
+def call(ask):
+    """从任意会话 @ 机器人直达投递（休眠自动唤醒），不打扰当前会话。"""
+    body = ask.data
+    if not isinstance(body, dict):
+        return _json_reply({"error": "请求体必须是 JSON 对象"}, 400)
+    try:
+        res = mention.call_bot(body.get("pane"), body.get("bot_id"), body.get("text"))
+    except launch.Refused as exc:
+        return _json_reply({"error": str(exc)}, exc.status)
+    except ValueError as exc:
+        return _json_reply({"error": str(exc)}, 400)
+    return _json_reply(res)
+
+
 def origin(ask):
     """来信在发信那边对应哪一条：右侧展开时停过去。"""
     got = {k: (ask.query.get(k) or [""])[0] for k in ("pane", "id", "from")}
