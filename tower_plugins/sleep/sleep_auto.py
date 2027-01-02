@@ -95,8 +95,7 @@ def _last_spoke(pane, path):
 
 def content_problem(pane, path):
     """睡下去会丢的东西。"""
-    from tower_app.features.web.chat import mirror_crons
-    from tower_app.features.web.core import mirror_approve as appr
+    from tower_app.features.web.chat import mirror_crons, mirror_undo
     from tower_app.features.web.home import line_bg
     waiting = line_bg.pending(pane)
     if not waiting or any(waiting.get(k) for k in ("shells", "agents", "monitors")):
@@ -104,7 +103,7 @@ def content_problem(pane, path):
     if mirror_crons.collect(path):
         return "有定时任务"
     read = ai.fact(pane["agent"], "input_text")
-    typed = read(appr.read_screen(pane["id"])) if read else None
+    typed = read(mirror_undo.read_screen(pane["id"])) if read else None
     if typed is None or typed.strip():
         return "输入框里有字，或读不出来"
     if pane["agent"] == "claude" and session_wake.worktree_args({"runtime": "claude", "worktree": ops._worktree(path)}, pane.get("cwd"))[1]:

@@ -12,10 +12,10 @@ IDLE_DISPLAY = frozenset({"空闲", "做完", "idle", "done"})
 def _has_draft(pane):
     agent = pane.get("agent")
     pid = pane.get("id") or pane.get("pane_id")
-    if not pid or agent not in ("claude", "codex"):
+    if not pid or agent not in ("claude", "codex", "agy"):
         return False
-    import tower_app.features.web.core.mirror_approve as appr
-    screen = appr.read_screen(pid, cached=True)
+    from tower_app.features.web.chat import mirror_undo
+    screen = mirror_undo.read_screen(pid)
     if not screen:
         return False
     from tower_app.features.sessions import ai

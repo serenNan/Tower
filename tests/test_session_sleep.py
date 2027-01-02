@@ -105,7 +105,9 @@ class TestSleepConfigAndGuard(SleepTestBase):
             self.assertIn("子执行者", guard.can_sleep(with_sub, now=now, last_active=old)[1])
 
         # 真实草稿识别拦截
-        with mock.patch.object(appr, "read_screen", return_value=draft_screen), \
+        from tower_app.features.web.chat import mirror_undo
+        with mock.patch.object(mirror_undo, "read_screen", return_value=draft_screen), \
+                mock.patch.object(appr, "read_screen", return_value=draft_screen), \
                 mock.patch.object(appr, "waiting_ask", return_value=False), \
                 mock.patch.object(park_service, "list_status", return_value=[]):
             self.assertIn("未发出", guard.can_sleep(self.pane, manual=True)[1])

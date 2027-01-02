@@ -10,8 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from tower_app.features.sessions import ai, session_gate, session_ready, session_wake
-from tower_app.features.web.chat import mirror_crons
-from tower_app.features.web.core import mirror_approve as appr
+from tower_app.features.web.chat import mirror_crons, mirror_undo
 from tower_app.features.web.home import line_bg
 from tower_plugins.sleep import mirror_sleep_api as api, mirror_sleep_ui as ui, sleep_auto as auto, sleep_daemon as daemon, sleep_guard as guard, sleep_ops as ops, sleep_store as store
 
@@ -30,7 +29,7 @@ class AutoSleep(unittest.TestCase):
         self.real_can_sleep = guard.can_sleep
         for obj, name, value in ((auto, "_transcript", lambda _: str(self.log)), (guard, "can_sleep", mock.Mock(return_value=(True, ""))),
                                  (line_bg, "pending", mock.Mock(return_value=EMPTY)), (mirror_crons, "collect", mock.Mock(return_value=[])),
-                                 (appr, "read_screen", mock.Mock(return_value="❯ \n")), (auto.ai, "fact", lambda *_: self.box)):
+                                 (mirror_undo, "read_screen", mock.Mock(return_value="❯ \n")), (auto.ai, "fact", lambda *_: self.box)):
             self.enterContext(mock.patch.object(obj, name, value))
         self.box = lambda screen: ""
         auto._tried.clear()
@@ -191,6 +190,47 @@ class AutoSleep(unittest.TestCase):
         self.assertIn("闲置后自动休眠", box)
         self.assertEqual([f"<option value={h}>" in box for h in store.AUTO_HOURS], [True] * 4)
         self.assertNotIn("data-sl-auto checked", box)
+
+    def test_agy_dim_placeholder_uses_ansi_screen_and_does_not_block_auto_sleep(self):
+        from tower_plugins.ai_agy import switch as agy_switch
+
+        rule = "─" * 40
+        dim_placeholder = f"{rule}\n> \x1b[2mAuto mode: edits & safe commands auto-approved (shift+tab to cycle)\x1b[0m\n{rule}\n"
+        real_typed = f"{rule}\n> 写了一半的话\n{rule}\n"
+        agy_pane = {**self.pane, "agent": "agy"}
+        self.box = agy_switch.input_text
+
+        with mock.patch.object(mirror_undo, "read_screen", return_value=dim_placeholder) as read_ansi:
+            self.assertEqual(auto.content_problem(agy_pane, str(self.log)), "")
+            read_ansi.assert_called_once_with("w1:p1")
+
+        with mock.patch.object(mirror_undo, "read_screen", return_value=real_typed):
+            self.assertIn("输入框", auto.content_problem(agy_pane, str(self.log)))
+
+    def test_sleep_guard_has_draft_ignores_dim_placeholder_for_claude_codex_agy(self):
+        from tower_app.features.web.chat import mirror_draft
+        from tower_plugins.ai_agy import switch as agy_switch
+        from tower_plugins.ai_codex import switch as codex_switch
+
+        rule = "─" * 40
+        cases = (
+            ("claude", mirror_draft.input_text,
+             f"{rule}\n❯ \x1b[2mTry \"fix lint errors\"\x1b[0m\n{rule}\n",
+             f"{rule}\n❯ 还没发出去的字\n{rule}\n"),
+            ("codex", codex_switch.input_text,
+             "› \x1b[2mAsk Codex to do anything\x1b[0m\n",
+             "› 还没发出去的字\n"),
+            ("agy", agy_switch.input_text,
+             f"{rule}\n> \x1b[2mAuto mode: edits & safe commands auto-approved (shift+tab to cycle)\x1b[0m\n{rule}\n",
+             f"{rule}\n> 还没发出去的字\n{rule}\n"),
+        )
+        for agent, parser, dim_screen, typed_screen in cases:
+            with self.subTest(agent=agent), mock.patch.object(ai, "fact", return_value=parser):
+                pane = {**self.pane, "agent": agent}
+                with mock.patch.object(mirror_undo, "read_screen", return_value=dim_screen):
+                    self.assertFalse(guard._has_draft(pane))
+                with mock.patch.object(mirror_undo, "read_screen", return_value=typed_screen):
+                    self.assertTrue(guard._has_draft(pane))
 
 
 if __name__ == "__main__":
