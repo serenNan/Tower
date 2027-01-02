@@ -56,13 +56,19 @@ CSS = """
 .ha-rc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ha-rc svg{flex:none;width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ha-rc.im{width:64px;height:48px;padding:0;overflow:hidden}.ha-rc.im img{width:100%;height:100%;object-fit:cover;display:block}
 .ha-op{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;padding-top:1px}
-.ha-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;max-width:100%;padding:0 11px;border:.5px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--fg) 5.5%,var(--card));color:var(--fg);font:500 var(--fz-xs)/1.3 var(--sans);text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:background .12s,border-color .12s}
-.ha-b:hover:not(:disabled){background:color-mix(in srgb,var(--fg) 10%,var(--card))}
-.ha-b.pri{background:color-mix(in srgb,var(--acc) 88%,var(--card));border-color:transparent;color:var(--acc-fg,#fff);font-weight:500}
+.ha-b{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;max-width:100%;padding:0 11px;border:.5px solid color-mix(in srgb,var(--line) 88%,transparent);border-radius:8px;background:color-mix(in srgb,var(--fg) 3.5%,var(--card));color:var(--fg);font:500 var(--fz-xs)/1.3 var(--sans);text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.ha-b:hover:not(:disabled){background:color-mix(in srgb,var(--fg) 8.5%,var(--card));border-color:color-mix(in srgb,var(--fg) 18%,var(--line))}
+.ha-b.rec{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 42%,var(--line));color:var(--acc);font-weight:600}
+.ha-b.rec:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 19%,var(--card));border-color:color-mix(in srgb,var(--acc) 62%,var(--line))}
+.ha-b.ha-todo{background:color-mix(in srgb,var(--run) 11%,var(--card));border-color:color-mix(in srgb,var(--run) 40%,var(--line));color:color-mix(in srgb,var(--run) 82%,var(--fg));font-weight:500}
+.ha-b.ha-todo:hover:not(:disabled){background:color-mix(in srgb,var(--run) 18%,var(--card));border-color:color-mix(in srgb,var(--run) 58%,var(--line))}
+.ha-b.pri{background:color-mix(in srgb,var(--acc) 90%,var(--card));border-color:transparent;color:var(--acc-fg,#fff);font-weight:600}
 .ha-b.pri:hover:not(:disabled){background:var(--acc)}
-.ha-b.pri:disabled{background:color-mix(in srgb,var(--fg) 5%,var(--card));color:var(--mute);border-color:var(--line);opacity:1}
-.ha-b[aria-pressed=true],.ha-b[aria-pressed=true]:hover:not(:disabled){background:var(--acc);border-color:transparent;color:var(--acc-fg,#fff);font-weight:600}
-.ha-rec{font-size:11px;opacity:.82;font-weight:500}
+.ha-b.pri:disabled{background:transparent;color:var(--mute);border-color:color-mix(in srgb,var(--line) 75%,transparent);font-weight:500;opacity:.65}
+.ha-b[aria-pressed=true],.ha-b[aria-pressed=true]:hover:not(:disabled),.ha-b.rec[aria-pressed=true],.ha-b.rec[aria-pressed=true]:hover:not(:disabled){background:var(--acc);border-color:transparent;color:var(--acc-fg,#fff);font-weight:600}
+.ha-b.ha-todo[aria-pressed=true],.ha-b.ha-todo[aria-pressed=true]:hover:not(:disabled){background:var(--run);border-color:transparent;color:#fff;font-weight:600}
+.ha-rec{padding:1px 5px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:10.5px;line-height:1.25;font-weight:600}
+.ha-b.pri .ha-rec,.ha-b[aria-pressed=true] .ha-rec{background:color-mix(in srgb,currentColor 20%,transparent)}
 .ha-chk{display:inline-flex;align-items:center;justify-content:center}
 .ha-b svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .ha-b:disabled{opacity:.45;cursor:default}
@@ -227,7 +233,8 @@ ql.appendChild(el("span","ha-num",String(q.n||1)));ql.appendChild(el("div","ha-t
 q.notes.forEach(function(n){qb.appendChild(el("div","ha-nt",n))});r.opts.forEach(function(o){if(o.d)qb.appendChild(el("div","ha-nt",o.t+"："+o.d))});
 qb.insertAdjacentHTML("beforeend",tnHubRefs(q,g.asks.length===1));x.appendChild(qb);
 if(q.visit){ops.appendChild(btn("去原会话答","pri",function(){see(g)}));x.appendChild(ops);return x}
-r.opts.forEach(function(o,i){var b=optBtn(o,one&&o.rec?"pri":"",function(){if(one){pick[id]=i;start(g)}else{if(pick[id]===i)delete pick[id];else pick[id]=i;draw(true)}});
+r.opts.forEach(function(o,i){var cls=o.todo?"ha-todo":(o.rec?(one?"pri":"rec"):"");
+var b=optBtn(o,cls,function(){if(one){pick[id]=i;start(g)}else{if(pick[id]===i)delete pick[id];else pick[id]=i;draw(true)}});
 if(!one)b.setAttribute("aria-pressed",pick[id]===i?"true":"false");ops.appendChild(b)});
 if(!g.blocked||q.free){var isT=!!(target&&target.id===id);
 x.className="ha-q can-wr"+(isT?" on":"");

@@ -628,7 +628,7 @@ async function main() {
   assert.ok(tdRow && tdRow.className.includes('can-wr'), 'todo row must be row-clickable');
   const doneBtn = envTd.haBar.querySelectorAll('button').find(b => b.textContent === '做完了');
   const chkEl = doneBtn && doneBtn.querySelector('.ha-chk');
-  assert.ok(doneBtn && chkEl && chkEl.innerHTML.includes('<svg'), 'todo item should render 做完了 button with check icon');
+  assert.ok(doneBtn && doneBtn.className.includes('ha-todo') && chkEl && chkEl.innerHTML.includes('<svg'), 'todo item should render .ha-todo 做完了 button with check icon');
   // 点文字接管主输入框
   tdRow.onclick({ target: tdRow.querySelector('.ha-tx') });
   assert.ok(envTd.say.classList.contains('ha-targeting'), 'clicking todo row should target composer');
@@ -638,6 +638,21 @@ async function main() {
   assert.ok(tdSt && tdSt.textContent.includes('做完了'), 'clicking 做完了 should start countdown to send 做完了');
   const tdUndo = envTd.haBar.querySelectorAll('button').find(b => b.textContent === '撤回');
   if (tdUndo) tdUndo.onclick();
+
+  // 11) 多题场景：建议选项带 .rec 区分普通选项，做完了带 .todo
+  const rowMultiHier = {
+    pane: 'w1:p6', name: '#M 规则整理', identity: 'id6', turn: 't6', blocked: false,
+    asks: [
+      { key: 'km1', n: 1, text: '你拍 方案：选A（建议）/选B', notes: [], opts: [] },
+      { key: 'km2', n: 2, text: '你做：确认效果', notes: [], opts: [], todo: true },
+    ]
+  };
+  const envMh = boot('w1:p1', [rowMultiHier]);
+  await new Promise(r => setTimeout(r, 20));
+  const recBtn = envMh.haBar.querySelector('.rec');
+  const tdMultiBtn = envMh.haBar.querySelector('.ha-todo');
+  assert.ok(recBtn && recBtn.querySelector('.ha-rec'), 'multi-question recommended button should have .rec class');
+  assert.ok(tdMultiBtn && tdMultiBtn.textContent === '做完了', 'multi-question todo button should have .ha-todo class');
 
   console.log('HA_UI_OK');
   process.exit(0);
