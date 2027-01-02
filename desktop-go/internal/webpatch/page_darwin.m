@@ -80,7 +80,7 @@ void towerPageStarted(void) {
 }
 
 // 一直在页里切会话不算整页跳，内核用过的内存又不肯还，几个小时能攒到七八百 MB。超过这条线就跟页面说一声，它把下一次切会话改成整页打开，顺带换进程
-static const uint64_t heavyMB = 600;
+static const uint64_t heavyMB = 400;
 static const NSTimeInterval renewGap = 600;  // 刚换过就又超线，是这页本来就大，别每切一次都换
 
 static void watchWeight(WKWebView *page) {
