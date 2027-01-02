@@ -39,10 +39,10 @@ class Stream(unittest.TestCase):
         self.desk(f"""await begin();assert.strictEqual(parts().length,1);""", "store['tower.voice.speaker']='xiaoyi';")
         quoted = '给个人总管发「先看看第一章。再把第二章重写一遍，写完告诉我」，确认吗？'
         self.desk(f"""await begin('{quoted}');assert.strictEqual(parts().length,1,'引号里的不拆');""")
-        nums = '你好呀，先听我说。今天这笔账一共要付给对方差不多正好是10,000元，而且会议改到明天上午10:30准时开始，请大家提前到场不要迟到。'
+        nums = '你好呀，先听我说。今天这笔账一共要付给对方差不多正好是10,000元，而且会议改到明天上午10:30和下午14：20准时开始，请大家提前到场不要迟到。'
         self.desk(f"""await begin('{nums}');while(phase()==='speaking')await over();
  const all=parts().map(p=>p.text);assert.strictEqual(all.join(''),'{nums}');
- assert.ok(all.some(t=>t.includes('10,000元'))&&all.some(t=>t.includes('10:30')),all);""")
+ assert.ok(all.some(t=>t.includes('10,000元'))&&all.some(t=>t.includes('10:30'))&&all.some(t=>t.includes('14：20')),all);""")
 
     def test_waits_for_a_late_part(self):
         """后一截还没合成好：算还在念，不提前收尾；到了马上接上。这时打断照样停得住，迟到的不会冒出来。"""

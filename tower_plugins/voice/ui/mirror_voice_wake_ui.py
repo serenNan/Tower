@@ -4,10 +4,10 @@ import json
 from tower_plugins.voice.talk.voice_wake import CALL, PLAIN
 
 JS = ''.join(f"const {name}=new RegExp({json.dumps(rule, ensure_ascii=False)},'s');" for name, rule in (('CALL', CALL), ('PLAIN', PLAIN)))+r'''
-const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500,WAKE_RETRY_MS=4500;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeRetry=null,wakeRetryAt=0,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；wakeRetry：同步失败保留本地选择下轮限频重试；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
+const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500,WAKE_RETRY_MS=4500,WAKE_STALE_MS=10000;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeRetry=null,wakeRetryAt=0,wakeGen=0,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；wakeRetry：同步失败保留本地选择下轮限频重试；wakeGen：防在途旧请求覆盖新切换；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
 const currentWake=()=>wakeBroken?wakeMode:(recall('wake')??wakeMode);
 const saveWake=val=>{wakeMode=val;try{localStorage.setItem('tower.voice.wake',val);wakeBroken=localStorage.getItem('tower.voice.wake')!==val}catch{wakeBroken=true}};
-const clearWakeRetry=()=>{wakeRetry=null;wakeRetryAt=0;remember('wakeRetry','')};
+const clearWakeRetry=()=>{wakeGen++;wakePending=null;wakeRetry=null;wakeRetryAt=0;remember('wakeRetry','')};
 const waitingForWake=()=>currentWake()==='once';
 const manualByName=()=>currentWake()==='1';
 const mediaGuardOn=()=>recall('mediaGuard')==='1';
@@ -37,23 +37,25 @@ function markMediaAudio(level){
 }
 const byName=()=>waitingForWake()||manualByName()||mediaGuarding();
 async function syncDeskWake(value,retrying=false){
- wakePending=value;wakeRetry=null;remember('wakeRetry',value===''?'0':value);
+ wakePending=value;wakeRetry=null;remember('wakeRetry',String(Date.now()));
  if(wakeBusy)return;
  wakeBusy=true;
  if(!retrying&&!busy)version++;
- let want=value;
+ let want=value,gen=wakeGen;
  try{
   while(wakePending!==null){
-   want=wakePending;wakePending=null;
+   want=wakePending;wakePending=null;gen=wakeGen;
    await request('/voice/wake',{wake:want,local:true});
+   if(gen!==wakeGen){wakeBusy=false;return}
    if(state)state.desk_wake=want;
   }
-  clearWakeRetry();
-  if(!retrying&&!busy)version++;
+  if(gen===wakeGen){wakeRetry=null;wakeRetryAt=0;remember('wakeRetry','');if(!busy)version++}
  }catch(error){
-  wakeRetry=wakePending!==null?wakePending:want;wakeRetryAt=Date.now();wakePending=null;
-  remember('wakeRetry',wakeRetry===''?'0':wakeRetry);
-  if(!retrying)toast(error.message);
+  if(gen===wakeGen){
+   wakeRetry=wakePending!==null?wakePending:want;wakeRetryAt=Date.now();wakePending=null;
+   remember('wakeRetry',String(wakeRetryAt));
+   if(!retrying)toast(error.message);
+  }
  }
  wakeBusy=false;
 }
@@ -63,7 +65,13 @@ function syncRemoteWake(data){
   if(data.desk&&Date.now()-wakeRetryAt>=WAKE_RETRY_MS){const retry=wakeRetry;wakeRetry=null;syncDeskWake(retry,true)}
   return;
  }
- if(recall('wakeRetry'))return;      // 同机别的窗口有待补报的新模式，不用服务端旧值覆盖
+ const shared=recall('wakeRetry');
+ if(shared){
+  const at=Number(shared)||0;
+  if(at&&Date.now()-at<WAKE_STALE_MS)return;      // 10 秒内同机别窗在办，不用服务端旧值覆盖
+  if(data.desk){remember('wakeRetry',String(Date.now()));syncDeskWake(currentWake(),true)}
+  return;
+ }
  const now=currentWake();
  if(data.desk_wake===null){
   if(data.desk&&now&&!wakeMigrated){wakeMigrated=true;syncDeskWake(now)}
@@ -83,7 +91,7 @@ function settleRest(){
  talked();syncEar();
 }
 window.addEventListener('storage',event=>{
- if(event.key==='tower.voice.wake'){if(!busy)version++;wakeMode=event.newValue||'';wakeBroken=false;wakeRetry=null;if(waitingForWake())settleRest();else paint();return}
+ if(event.key==='tower.voice.wake'){if(!busy)version++;wakeGen++;wakePending=null;wakeMode=event.newValue||'';wakeBroken=false;wakeRetry=null;if(waitingForWake())settleRest();else paint();return}
  if(event.key==='tower.voice.mediaAt'){if(event.newValue==='0'){mediaGuardUntil=0;clearTimeout(mediaGuardTimer)}else if(mediaGuarding())scheduleMediaPaint();paint();return}
  if(event.key==='tower.voice.mediaGuard'){if(mediaGuarding())scheduleMediaPaint();else clearTimeout(mediaGuardTimer);paint()}
 });

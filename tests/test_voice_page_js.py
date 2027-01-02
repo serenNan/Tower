@@ -1899,21 +1899,26 @@ class VoicePageJs(unittest.TestCase):
  server.m.desk_wake='1';await refresh();
  assert.strictEqual(els.wayName.attrs['aria-pressed'],'true','服务端新模式正常同步到电脑端');''',
             before="store['tower.voice.wake']='1';localStorage.setItem=()=>{throw Error('QuotaExceededError')};server.m.desk=true;server.m.desk_wake='1';")
-        # 2) 同步失败后嘴上切唤醒：清掉旧重试，不会把嘴上切换盖回实时
+        # 2) POST 在途时嘴上切唤醒，随后旧 POST 失败：代次号拦住旧重试，不盖回实时
         self.run_js('''
- server.down=true;els.wayFree.onclick();await flush();server.down=false;
+ server.hold.wake=[];els.wayFree.onclick();await flush();
+ assert.strictEqual(server.hold.wake.length,1);
  server.handled=true;server.asked={wake:true,spoken:'好'};server.m.desk_wake='1';
  await say();await flush();
  assert.strictEqual(store['tower.voice.wake'],'1');
- const before=count('wake');clock+=5000;await refresh();await flush();
- assert.strictEqual(count('wake'),before,'嘴上切换已清旧重试');
+ server.hold.wake[0]({ok:false,status:503,json:async()=>({ok:false,error:'没存下'})});delete server.hold.wake;await flush();
+ const before=count('wake');clock+=6000;await refresh();await flush();
+ assert.strictEqual(count('wake'),before,'在途旧失败被代次号丢弃，不再补报');
  assert.strictEqual(store['tower.voice.wake'],'1');''',
             before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
-        # 3) 多窗口共享待补报标记：B 窗见到 wakeRetry 非空，不用服务端旧值覆盖本地
+        # 3) 多窗口共享待补报标记：10 秒内挡住旧值覆盖，超 10 秒新页自动接手补报并清标记
         self.run_js('''
- store['tower.voice.wake']='';store['tower.voice.wakeRetry']='0';
+ store['tower.voice.wake']='';store['tower.voice.wakeRetry']=String(clock);
  await refresh();
- assert.strictEqual(store['tower.voice.wake'],'','另一窗口待补报时，本窗不拿旧值覆盖');''',
+ assert.strictEqual(store['tower.voice.wake'],'','10 秒内另一窗口在办，不拿旧值覆盖');
+ clock+=11000;await refresh();await flush();
+ assert.deepStrictEqual(posts.at(-1),['wake',{wake:'',local:true}],'超 10 秒由新页接手补报');
+ assert.strictEqual(store['tower.voice.wakeRetry'],'','补报成功后清标记');''',
             before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
         # 4) 升级迁移：服务端 desk_wake=null 时，电脑本地已有 '1' 自动上报一次
         self.run_js('''
