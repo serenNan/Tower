@@ -1879,24 +1879,48 @@ class VoicePageJs(unittest.TestCase):
 
     def test_wake_mode_survives_broken_localstorage_and_syncs(self):
         """即使 localStorage 卡死抛错，内存兜底仍能切到实时模式并同步服务端；覆盖升级迁移、跨页旧查询、失败重试与手机隔离。"""
-        # 1) localStorage 写失败仍可切换并同步服务端，且失败时 toast 并保留本地选择、下轮自动重试
+        # 1) localStorage 写失败仍可切换并同步服务端；持续失败不死循环、限频重试不重复弹提示，下轮连通自动补报
         self.run_js('''
  assert.strictEqual(els.wayName.attrs['aria-pressed'],'true');
- server.down=true;els.wayFree.onclick();await flush();
- assert.deepStrictEqual([els.wayFree.attrs['aria-pressed'],els.wayName.attrs['aria-pressed']],['true','false'],'写失败+服务端挂了也保留本地实时模式');
- assert.ok(toast(),'同步失败要提示');
- server.down=false;server.m.desk_wake='1';await refresh();await flush();
+ let failWake=true,wakeTries=0;const rawFetch=global.fetch;
+ global.fetch=(u,o)=>{if(u==='/voice/wake'){wakeTries++;if(failWake)return Promise.resolve({ok:false,status:503,json:async()=>({ok:false,error:'没存下'})})}return rawFetch(u,o)};
+ els.wayFree.onclick();await flush();
+ assert.deepStrictEqual([els.wayFree.attrs['aria-pressed'],els.wayName.attrs['aria-pressed']],['true','false'],'写失败+服务端写不进也保留本地实时模式');
+ assert.strictEqual(toast(),'没存下','首次同步失败要提示');
+ els.notice.textContent='';
+ const n0=wakeTries;await refresh();await flush();
+ assert.strictEqual(wakeTries,n0,'未满重试点不立刻重试');
+ clock+=5000;await refresh();await flush();
+ assert.strictEqual(wakeTries,n0+1,'满周期只重试一次，不死循环');
+ assert.strictEqual(toast(),'','重试失败不重复弹提示');
+ failWake=false;server.m.desk_wake='1';clock+=5000;await refresh();await flush();
  assert.strictEqual(els.wayFree.attrs['aria-pressed'],'true','下轮刷新不被旧值覆盖，而是自动补报');
  assert.deepStrictEqual(posts.at(-1),['wake',{wake:'',local:true}]);
  server.m.desk_wake='1';await refresh();
  assert.strictEqual(els.wayName.attrs['aria-pressed'],'true','服务端新模式正常同步到电脑端');''',
             before="store['tower.voice.wake']='1';localStorage.setItem=()=>{throw Error('QuotaExceededError')};server.m.desk=true;server.m.desk_wake='1';")
-        # 2) 升级迁移：服务端 desk_wake=null 时，电脑本地已有 '1' 自动上报一次
+        # 2) 同步失败后嘴上切唤醒：清掉旧重试，不会把嘴上切换盖回实时
+        self.run_js('''
+ server.down=true;els.wayFree.onclick();await flush();server.down=false;
+ server.handled=true;server.asked={wake:true,spoken:'好'};server.m.desk_wake='1';
+ await say();await flush();
+ assert.strictEqual(store['tower.voice.wake'],'1');
+ const before=count('wake');clock+=5000;await refresh();await flush();
+ assert.strictEqual(count('wake'),before,'嘴上切换已清旧重试');
+ assert.strictEqual(store['tower.voice.wake'],'1');''',
+            before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
+        # 3) 多窗口共享待补报标记：B 窗见到 wakeRetry 非空，不用服务端旧值覆盖本地
+        self.run_js('''
+ store['tower.voice.wake']='';store['tower.voice.wakeRetry']='0';
+ await refresh();
+ assert.strictEqual(store['tower.voice.wake'],'','另一窗口待补报时，本窗不拿旧值覆盖');''',
+            before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
+        # 4) 升级迁移：服务端 desk_wake=null 时，电脑本地已有 '1' 自动上报一次
         self.run_js('''
  assert.strictEqual(els.wayName.attrs['aria-pressed'],'true');
  assert.deepStrictEqual(posts.at(-1),['wake',{wake:'1',local:true}],'未设过时保留电脑本地模式并上报');''',
             before="store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake=null;")
-        # 3) 跨页 storage 切换作废在途 /voice/m 旧查询，不被旧 '1' 盖回；休眠 once 也能同步
+        # 5) 跨页 storage 切换作废在途 /voice/m 旧查询，不被旧 '1' 盖回；休眠 once 也能同步
         self.run_js('''
  server.m.desk=true;server.m.desk_wake='1';await refresh();
  server.hold.m=[];const stale=refresh();await flush();
@@ -1906,7 +1930,7 @@ class VoicePageJs(unittest.TestCase):
  server.m.desk_wake='once';await refresh();
  assert.strictEqual(store['tower.voice.wake'],'once','休眠 once 也能同步');''',
             before="const wins={storage:[]};window.addEventListener=(k,fn)=>{(wins[k]||=[]).push(fn)};store['tower.voice.wake']='1';server.m.desk=true;server.m.desk_wake='1';")
-        # 4) 手机端不被电脑端 desk_wake 误改
+        # 6) 手机端不被电脑端 desk_wake 误改
         self.run_js('''
  server.m.desk=false;server.m.desk_wake='1';await refresh();
  assert.strictEqual(els.wayFree.attrs['aria-pressed'],'true','手机端不被电脑端模式误改');''')

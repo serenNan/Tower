@@ -11,7 +11,7 @@ function pieces(text){
   if(/[「『“《（(]/.test(text[i]))quoted++;else if(/[」』”》）)]/.test(text[i]))quoted=Math.max(0,quoted-1);
   if(quoted)continue;
   const end=/[。！？!?；]/.test(text[i])&&!/[。！？!?；」』”）)]/.test(text[i+1]||'');
-  const mid=!end&&got.length&&i+1-from>=MAX&&/[，,、：:]/.test(text[i])&&!/[，,、：:」』”）)]/.test(text[i+1]||'')&&!(/[,:]/.test(text[i])&&/\d/.test(text[i-1]||'')&&/\d/.test(text[i+1]||''));
+  const mid=!end&&got.length&&i+1-from>=MAX&&/[，,、：:]/.test(text[i])&&!/[，,、：:」』”）)]/.test(text[i+1]||'')&&!(/[,:：]/.test(text[i])&&/\d/.test(text[i-1]||'')&&/\d/.test(text[i+1]||''));
   if(!end&&!mid)continue;
   if(mid||i+1-from>=(got.length?PART:HEAD)){got.push(text.slice(from,i+1));from=i+1}
  }

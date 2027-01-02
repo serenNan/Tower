@@ -4,9 +4,10 @@ import json
 from tower_plugins.voice.talk.voice_wake import CALL, PLAIN
 
 JS = ''.join(f"const {name}=new RegExp({json.dumps(rule, ensure_ascii=False)},'s');" for name, rule in (('CALL', CALL), ('PLAIN', PLAIN)))+r'''
-const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeRetry=null,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；wakeRetry：同步失败保留本地选择下轮重试；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
+const FREE_MS=8000,FOLLOW_MS=12000,FOLLOW_ASK_MS=20000,STANDBY_MS=3600000,MEDIA_HOLD_MS=4500,SELF_SPEAK_HOLD_MS=1500,WAKE_RETRY_MS=4500;let freeUntil=0,freeTimer=0,called='',known='',mediaGuardUntil=0,mediaGuardTimer=0,mediaSavedAt=0,selfSpeakUntil=0,selfSpeakTimer=0,wakeMode=recall('wake')||'',wakeBroken=false,wakeBusy=false,wakePending=null,wakeRetry=null,wakeRetryAt=0,wakeMigrated=false;      // wakeBroken：本地存储写不进时走内存兜底；wakeRetry：同步失败保留本地选择下轮限频重试；freeUntil：这之前开口不用叫；called：正说着的这句，free 不用叫，named 叫到了，空的是还没叫；known：正在认的那句
 const currentWake=()=>wakeBroken?wakeMode:(recall('wake')??wakeMode);
 const saveWake=val=>{wakeMode=val;try{localStorage.setItem('tower.voice.wake',val);wakeBroken=localStorage.getItem('tower.voice.wake')!==val}catch{wakeBroken=true}};
+const clearWakeRetry=()=>{wakeRetry=null;wakeRetryAt=0;remember('wakeRetry','')};
 const waitingForWake=()=>currentWake()==='once';
 const manualByName=()=>currentWake()==='1';
 const mediaGuardOn=()=>recall('mediaGuard')==='1';
@@ -35,11 +36,11 @@ function markMediaAudio(level){
  if(!was)paint();
 }
 const byName=()=>waitingForWake()||manualByName()||mediaGuarding();
-async function syncDeskWake(value){
- wakePending=value;wakeRetry=null;
+async function syncDeskWake(value,retrying=false){
+ wakePending=value;wakeRetry=null;remember('wakeRetry',value===''?'0':value);
  if(wakeBusy)return;
  wakeBusy=true;
- if(!busy)version++;
+ if(!retrying&&!busy)version++;
  let want=value;
  try{
   while(wakePending!==null){
@@ -47,18 +48,22 @@ async function syncDeskWake(value){
    await request('/voice/wake',{wake:want,local:true});
    if(state)state.desk_wake=want;
   }
-  if(!busy)version++;
+  clearWakeRetry();
+  if(!retrying&&!busy)version++;
  }catch(error){
-  wakeRetry=wakePending!==null?wakePending:want;wakePending=null;toast(error.message);
+  wakeRetry=wakePending!==null?wakePending:want;wakeRetryAt=Date.now();wakePending=null;
+  remember('wakeRetry',wakeRetry===''?'0':wakeRetry);
+  if(!retrying)toast(error.message);
  }
  wakeBusy=false;
 }
 function syncRemoteWake(data){
  if(!data||!('desk_wake' in data)||wakeBusy||wakePending!==null)return;
  if(wakeRetry!==null){
-  if(data.desk){const retry=wakeRetry;wakeRetry=null;syncDeskWake(retry)}
+  if(data.desk&&Date.now()-wakeRetryAt>=WAKE_RETRY_MS){const retry=wakeRetry;wakeRetry=null;syncDeskWake(retry,true)}
   return;
  }
+ if(recall('wakeRetry'))return;      // 同机别的窗口有待补报的新模式，不用服务端旧值覆盖
  const now=currentWake();
  if(data.desk_wake===null){
   if(data.desk&&now&&!wakeMigrated){wakeMigrated=true;syncDeskWake(now)}
@@ -70,7 +75,7 @@ function syncRemoteWake(data){
  else{freeUntil=0;called='';if(!manualByName()){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer);remember('mediaAt','0')}talked();syncEar()}
 }
 // 同一设备的页面共用开口方式。休眠不关麦，也不改播报静音。
-function restOnce(sync=true){saveWake('once');settleRest();if(sync&&isDesk())syncDeskWake('once')}
+function restOnce(sync=true){clearWakeRetry();saveWake('once');settleRest();if(sync&&isDesk())syncDeskWake('once');else if(!busy)version++}
 function settleRest(){
  freeUntil=0;called='';known='';hushed++;dropBetween();dropPart();forget();calmDown();
  if(turn==='recognizing')cancelQuestion();
@@ -84,7 +89,7 @@ window.addEventListener('storage',event=>{
 });
 function resumeIfCalled(data){
  if(!waitingForWake()||!data||data.elsewhere||!(data.hailed||data.text&&!data.quiet&&!data.unsure))return;
- saveWake('');freeUntil=0;called='free';talked();paint();if(isDesk())syncDeskWake('');
+ clearWakeRetry();saveWake('');freeUntil=0;called='free';talked();paint();if(isDesk())syncDeskWake('');
 }
 // 不用叫的几种：直接说的方式、刚叫过一声、它刚问完话、有事等点头、前半句还在等下文
 const free=()=>!waitingForWake()&&(!byName()||!!waiting||!!part||Date.now()<freeUntil);
@@ -130,5 +135,5 @@ async function askMac(clip){
   const run=transcribe(...one);if(data.hailed)await run;
  }finally{done()}
 }
-function setWay(on,sync=true){const val=on?'1':'';saveWake(val);freeUntil=0;called='';if(!on){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer);remember('mediaAt','0')}talked();syncEar();if(sync&&isDesk())syncDeskWake(val);else if(!busy)version++}
+function setWay(on,sync=true){clearWakeRetry();const val=on?'1':'';saveWake(val);freeUntil=0;called='';if(!on){mediaGuardUntil=0;mediaSavedAt=0;clearTimeout(mediaGuardTimer);remember('mediaAt','0')}talked();syncEar();if(sync&&isDesk())syncDeskWake(val);else if(!busy)version++}
 '''
