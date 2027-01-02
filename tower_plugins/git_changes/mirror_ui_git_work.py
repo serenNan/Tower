@@ -76,7 +76,7 @@ function tgWorkRender(){
   if(file){tt=esc(bn(w.path));sub=(w.kind==="cfile"?"提交 "+esc(w.sha.slice(0,7)):TG_L[w.group])+(dn(w.path)?" · "+esc(dn(w.path)):"")+(ok?" · "+tgStat(w.detail.add,w.detail.del):"")}
   else{tt="提交 "+esc(w.sha.slice(0,7));sub=ok?esc(w.detail.author||"")+" · "+esc(tgDate(w.detail.time)):"读取中…"}
   s.className="sht diff tg-work"+(DV.wrap?"":" nowrap");s.dataset.k=w.key;
-  s.innerHTML='<div class="sh"><button type="button" class="sb" data-tgact="back" aria-label="返回" title="返回（Esc）">‹</button><div class="tt">'+tt+'<small>'+sub+'</small></div>'+(file?wrapSeg():"")+'</div><div class="dv">'+(file?tgFileBody(w):tgCommitBody(w))+'</div>'+tgFnav(w);
+  s.innerHTML='<div class="sh"><button type="button" class="sb" data-tgact="back" aria-label="返回" title="返回（Esc）">‹</button><div class="tt">'+tt+'<small>'+sub+'</small></div>'+(file?wrapSeg():tgExpBtnHtml("explain-commit",w.sha))+'</div><div class="dv">'+(file?"":tgExpCardHtml(w.sha))+(file?tgFileBody(w):tgCommitBody(w))+'</div>'+tgFnav(w);
   if(top)s.querySelector(".dv").scrollTop=top}
 function tgAct(a){
   if(a==="refresh"){loadGit(true);if(TG.hist||TG.tab==="hist")tgLoadHist(0)}
@@ -85,7 +85,12 @@ function tgAct(a){
   else if(a==="hmore"){if(TG.hist&&!TG.hbusy)tgLoadHist(TG.hist.next_offset)}
   else if(a==="back")tgBack();
   else if(a==="prev"||a==="next")tgStep(a==="next"?1:-1);
-  else if(a==="reload"&&TG.work){TG.work.tries=0;tgFetch(TG.work)}}
+  else if(a==="reload"&&TG.work){TG.work.tries=0;tgFetch(TG.work)}
+  else if(a==="explain"){tgExpFetch("",false)}
+  else if(a==="explain-re"){tgExpFetch("",true)}
+  else if(a==="explain-commit"&&TG.work&&TG.work.sha){tgExpFetch(TG.work.sha,false)}
+  else if(a==="explain-commit-re"&&TG.work&&TG.work.sha){tgExpFetch(TG.work.sha,true)}
+  else if(a==="explain-close"){TG_EXP.open=false;tgExpRepaint(TG_EXP.sha)}}
 /* 右栏每次重画都会换掉里面的节点，所以委托到 document，只绑一次 */
 /* 宽屏右栏和手机全屏页各一份面板，DOM 里两份都在：只找当前可见那份，否则焦点落到看不见的副本 */
 function tgFocusBack(){var e=tgVisRoot().querySelector("[data-tgwt]");if(e&&e.focus)e.focus()}

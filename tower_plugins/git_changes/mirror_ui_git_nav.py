@@ -104,6 +104,7 @@ function tgHead(){
   var hint=tgWtHint();
   var h='<div class="tg-id'+(hint?" is-todo":"")+'"><b class="tg-repo" title="'+esc(root)+'">'+esc(name)+'</b>'+tgRef(d);
   if(!last&&u&&(u.ahead||u.behind))h+='<span class="tg-up" title="相对 '+esc(u.name)+'（本地记录，不联网）">'+(u.ahead?"↑"+u.ahead:"")+(u.ahead&&u.behind?" ":"")+(u.behind?"↓"+u.behind:"")+'</span>';
+  if(d&&!tgNotRepo(d)&&d.state!=="error")h+=tgExpBtnHtml("explain","");
   h+='<button type="button" class="tg-btn tg-adv" data-tgact="adv" aria-expanded="'+!!TG.adv+'" title="历史、过滤、换工作树">'+(TG.adv?"收起":"更多")+'</button>';
   h+='<button type="button" class="tg-btn tg-ic'+(GV.busy||TG.hbusy?" is-busy":"")+'" data-tgact="refresh" title="重新读取" aria-label="重新读取">↻</button></div>';
   var wt=TG.adv||hint||tgWtInside()?tgWtHtml():"";if(wt)h+='<div class="tg-wtl">'+wt+'</div>';
@@ -137,7 +138,7 @@ function tgChanges(){
   if(!d)return GV.err?tgErr(GV.err):'<div class="tg-em soft-wait">读取中…</div>';
   if(tgNotRepo(d))return '<div class="tg-em">'+(d.error_code==="not_git"?"这个会话的工作目录不在 Git 仓库里。":"找不到这个会话的工作目录（目录可能已删除）。")+'</div>';
   if(d.state==="error")return tgErr(d.error||"读不到 Git 状态");
-  var o=tgOwn(),n=tgGroup("staged").length+tgGroup("unstaged").length+tgGroup("untracked").length,h="",both={},st={};
+  var o=tgOwn(),n=tgGroup("staged").length+tgGroup("unstaged").length+tgGroup("untracked").length,h=tgExpCardHtml(""),both={},st={};
   if(GV.err)h+=tgBan("刷新失败："+esc(GV.err)+"。下面是上次读到的列表，可能已过时。");
   else if(d.error)h+=tgBan(esc(d.error)+"。下面的列表可能不完整。");
   if(d.limit_hit)h+=tgBan("改动太多，只列出前 "+n+" 项。用过滤缩小范围。");

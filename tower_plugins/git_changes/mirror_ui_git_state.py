@@ -17,7 +17,7 @@ function tgVisible(){if(RAIL()){if(typeof railFolded==="function"&&railFolded())
   var v=view();return v==="files"||v==="diff"}
 function tgReset(){var hit=P&&GVCACHE[P]||null;
   GV=hit?{sig:hit.sig,data:hit.data,err:"",busy:false,gk:hit.gk,sn:0,dirty:false}:{sig:"",data:null,err:"",busy:false,gk:undefined,sn:0,dirty:false};
-  TG={tab:"changes",adv:false,q:"",fold:{},more:{},sel:"",hist:null,herr:"",hbusy:false,work:null,g:null,ime:false,wtv:"",wto:false,wtErr:""};TGQ++;TGW++;TGH++}
+  TG={tab:"changes",adv:false,q:"",fold:{},more:{},sel:"",hist:null,herr:"",hbusy:false,work:null,g:null,ime:false,wtv:"",wto:false,wtErr:""};TGQ++;TGW++;TGH++;if(typeof tgExpReset==="function")tgExpReset()}
 function tgData(){return GV.data&&GV.data.r===P?GV.data:null}
 function tgGroup(g){var d=tgData(),o=tgOwn();return g==="merged"?o&&o.merged&&o.merged.files||[]:d&&d[g]||[]}
 /* 自动停在共用的主树时，服务端给 own：哪些未提交文件是本会话改的、上次合并了什么；没给就照原样全列 */
